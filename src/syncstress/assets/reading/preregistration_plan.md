@@ -57,7 +57,7 @@ The scale matters. Suppose -0.15 describes the child's underlying difficulties. 
 
 ### Decide before seeing the data
 
-Test one play interaction in either direction at the 5% significance level. Use average outcomes, include the planned background variables, and account for uncertainty in estimating synchrony. Run the analysis on simulated data at the actual sample size and fix the code before examining outcomes.
+Use one two-sided test of the play interaction at the 5% significance level. This test checks for both negative and positive interactions. Use average outcomes, include the planned background variables, and account for uncertainty in estimating synchrony. Run the analysis on simulated data at the actual sample size and fix the code before examining outcomes.
 
 A confidence interval gives a range of values compatible with the data under the model. First, if the whole 90% interval falls between -0.10 and +0.10, count the hypothesis as refuted for practical purposes. Otherwise require all four conditions for support.
 

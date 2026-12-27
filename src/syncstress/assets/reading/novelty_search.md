@@ -22,7 +22,7 @@ Some papers compared average synchrony across tasks. The average could stay exac
 
 Researchers sometimes match a baby's recording to another mother's to see how much synchrony arises by chance. [C-MEA-04] Two searches returned 38 and 2 records. None used these artificial pairs to check whether a moderation result survived the swap. [C-NOV-03]
 
-One infant study came close. [C-SYN-05] An agent reported that the authors used artificial pairs to check average synchrony only. That detail falls outside the verified quotations. In another study, even scores recorded while mother and baby sat without interacting changed the symptom link. The direction was opposite to the play result. [C-SYN-17]
+One infant study came close. [C-SYN-05] An agent reported that the authors used artificial pairs to check average synchrony only. That detail falls outside the verified quotations. In another study, the symptom link varied with synchrony even when mother and baby sat without interacting. The direction was opposite to the play result. [C-SYN-17]
 
 ### Would the pattern change under stress?
 

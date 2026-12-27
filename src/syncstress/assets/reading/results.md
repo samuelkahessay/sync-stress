@@ -69,7 +69,7 @@ The team suspected that a lopsided distribution of child scores alone could crea
 
 A model can fit one family exactly and keep improving its numerical fit by shrinking the unexplained variation in child scores toward zero. The project set a minimum of 1% of total variation. A solution at that limit, or one nearly tied with it, counts as unusable. [C-AUD-09]
 
-A search from 32 starting points found an unusable best solution of this kind in 68 of 360 smaller cohorts. A single start fell short of the wider search 35 times. The project's usual search fell short once. When both methods gave estimates, they pointed in opposite directions six times. Even 32 starts cannot guarantee the best possible answer.
+A search from 32 starting points found an unusable best solution of this kind in 68 of 360 smaller cohorts. A single start fell short of the wider search 35 times. The project's usual search fell short once. The single start and the usual search both gave estimates in 270 studies. Their estimates pointed in opposite directions six times. Even 32 starts cannot guarantee the best possible answer.
 
 The average score model has its own limitation. Its uncertainty correction can make intervals too wide with short recordings. In a separate check with 4,000 smaller cohorts per setting, it flagged 1.4% of usable fits with no interaction. Leaving out uncertainty in the first step gave 4.0% but understated uncertainty for large effects. At the proposed size both versions gave 5.2% with no interaction.
 

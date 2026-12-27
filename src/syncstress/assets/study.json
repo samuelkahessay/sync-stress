@@ -38,11 +38,11 @@
     ],
     "competing_moderator": [
       "The baby's own heart activity matters",
-      "The baby's average RSA changes the link between scores. Babies with higher average RSA also tend to show more synchrony. What happens when the analysis leaves out the baby's own RSA?"
+      "The baby's average RSA changes the link between scores. Babies with higher average RSA also tend to show more synchrony. Synchrony itself has no effect here. What happens when the analysis leaves out the baby's own RSA?"
     ],
     "pseudo_synchrony": [
       "Everyone reacts to the same activity",
-      "All families respond to the same moments in the task. How strongly the baby responds changes the link between scores. Does the pattern persist when we match each baby with a different mother?"
+      "All families respond to the same moments in the task. How strongly the baby responds changes the link between scores. Synchrony itself has no effect here. Does the pattern persist when we match each baby with a different mother?"
     ],
     "proposed_signal": [
       "Proposed design, a small buffering effect",
@@ -111,7 +111,7 @@
     "n_incomplete_rsa": "Pairs missing some heart measurements",
     "sync_variance_mother_model": "Variation in synchrony when predicting the mother's RSA",
     "p_sync_variance_interaction_model": "P value for variation across pairs with an interaction",
-    "johnson_neyman_bound": "Upper cutoff where the link changes statistical significance",
+    "johnson_neyman_bound": "Synchrony level above which the negative slope becomes statistically significant",
     "johnson_neyman_bound_in_sd": "Distance from average synchrony to that cutoff, in SDs"
   },
   "checks": {

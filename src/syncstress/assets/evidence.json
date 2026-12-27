@@ -60,7 +60,7 @@
     },
     "C-AUD-03": {
       "statement": "We estimate a reliability of about 0.11 for one pair’s synchrony score, with a planning range of 0.05 to 0.28. At 0.11, sampling noise would explain roughly nine tenths of the differences in scores across pairs measured over 12 intervals.",
-      "uncertainty": "We estimated reliability for planning. The paper gives no reliability value or unique way to calculate one. We used baseline models for the correlations and first-interval intercepts from Table 2 for the variation across people. For infants we used the total variation within each infant. We assumed independent intervals and constant error variance. Even an estimate from the original data would depend on the model and have sampling uncertainty.",
+      "uncertainty": "We estimated reliability for planning. The paper gives no reliability value or unique way to calculate one. We used baseline models to estimate how much variation came from differences between people (intraclass correlations). We took the variation in starting levels from Table 2. For infants we used the total variation within each infant. We assumed independent intervals and constant error variance. Even an estimate from the original data would depend on the model and have sampling uncertainty.",
       "basis": "We compared the noise in a short recording with the differences between pairs. Four readings of the paper give slightly different estimates of the spread of synchrony. We allowed for rounding and varied our estimates of each person’s RSA variance by 25% either way. Simulations checked the calculation. A separate estimate based on the range of the paper’s scores gave 0.23."
     },
     "C-AUD-04": {
@@ -183,7 +183,7 @@
     },
     "C-MEA-05": {
       "statement": "The study Lan’s team cited to justify short recording intervals supports using them with young infants.",
-      "uncertainty": "It does not establish how short a interval can be for adults."
+      "uncertainty": "It does not establish how short an interval can be for adults."
     },
     "C-MEA-06": {
       "statement": "Lewis and colleagues calculated RSA with the Porges-Bohrer method in 30-second intervals. Lan’s team used 15-second intervals.",
@@ -344,7 +344,7 @@
       "basis": "Two PubMed searches on 2026-12-19 returned 38 and 2 results."
     },
     "C-NOV-04": {
-      "statement": "We found no study that tested the same pairs in both a calm task and a stressful task to see whether synchrony changed the link between a risk factor and a child outcome in each setting.",
+      "statement": "We found no study that tested the same pairs in both a calm task and a stressful task to see whether the link between a risk factor and a child outcome varied with synchrony in each setting.",
       "uncertainty": "The search excluded dissertations, preprints and supplementary materials. A study using this design may still exist.",
       "basis": "One PubMed search on 2026-12-19 returned 1 result with a different design. Somers (2025) compared play with rest. Neither task introduced a stressor."
     }

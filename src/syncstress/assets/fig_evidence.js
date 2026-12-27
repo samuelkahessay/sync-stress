@@ -262,7 +262,7 @@
         s("text", { class: "halo", x: x(fsMin), y: barY - 10 }, rangeLabel));
       // The region-of-significance bound, in the paper's own terms only.
       f.svg.append(s("g", { class: "ref-line" }, s("line", { x1: bx, x2: bx, y1: f.y0, y2: f.y1 }),
-        s("text", { class: "halo", x: bx - 6, y: f.y1 + 10, "text-anchor": "end" }, "reported significance cutoff"),
+        s("text", { class: "halo", x: bx - 6, y: f.y1 + 10, "text-anchor": "end" }, "significant negative slope"),
         s("text", { class: "halo", x: bx - 6, y: f.y1 + 25, "text-anchor": "end" }, `synchrony > ${num(P.johnson_neyman_bound)} (${num(P.johnson_neyman_bound_in_sd)} SD)`)));
       f.svg.append(s("line", { class: "series-line ev-ink-line", x1: x(s0), y1: y(slopeAt(s0)), x2: x(s1), y2: y(slopeAt(s1)) }));
       levels.forEach((l) => {
@@ -275,7 +275,7 @@
       });
       crosshair(f, x, (sync) => WB.tipText(`${num(slopeAt(sync))} CBCL points per EPDS point`, `Synchrony ${num(sync, 3)}`, `${num(P.b_dep_at_zero_sync)} ${MINUS} ${num(Math.abs(P.b_interaction))} × synchrony`));
       f.svg.setAttribute("role", "img");
-      f.svg.setAttribute("aria-label", `The slope equals ${num(P.b_dep_at_zero_sync)} ${MINUS} ${num(Math.abs(P.b_interaction))} times synchrony. Dots show the reported slopes. The bar spans scores of ${num(fsMin)} to ${num(fsMax)}. The paper gives a significance cutoff of ${num(P.johnson_neyman_bound)}.`);
+      f.svg.setAttribute("aria-label", `The slope equals ${num(P.b_dep_at_zero_sync)} ${MINUS} ${num(Math.abs(P.b_interaction))} times synchrony. Dots show the reported slopes. The bar spans scores of ${num(fsMin)} to ${num(fsMax)}. The negative slope becomes statistically significant only above ${num(P.johnson_neyman_bound)}, beyond every pair's estimated score.`);
       return f.svg;
     }
 
@@ -295,8 +295,8 @@
       deck: `In panel a, move right by one point on the mother's depression questionnaire (EPDS) at six months. The slope tells you how much the predicted child score changes. Higher child scores mean more emotional difficulties, such as anxiety. ` +
         `The lines show average synchrony and one standard deviation (SD) on either side. Panel b gives the slope at any synchrony level using the formula from Table 2, ${num(P.b_dep_at_zero_sync)} ${MINUS} ${num(Math.abs(P.b_interaction))} × synchrony.`,
       body,
-      note: [`Panel a sets each line to zero at the mean EPDS score (${num(P.epds_mean)}) so you can compare slopes. The downward slope at high synchrony was not statistically significant. We cannot conclude that more symptoms in the mother predict fewer difficulties in the child. Panel b matches the published values within rounding. ` +
-        `The paper reports statistical significance for synchrony > ${num(P.johnson_neyman_bound)} (${num(P.johnson_neyman_bound_in_sd)} SD). The bar shows the authors' estimated synchrony scores (factor scores), ${num(fsMin)} to ${num(fsMax)}. They attribute the narrow range to shrinkage, which pulls estimates toward the mean. `,
+      note: [`Panel a sets each line to zero at the mean EPDS score (${num(P.epds_mean)}) so you can compare slopes. The positive slope at low synchrony was statistically significant. The negative slope one SD above average was not. Panel b matches the published values within rounding. ` +
+        `The negative slope becomes statistically significant only above ${num(P.johnson_neyman_bound)} (${num(P.johnson_neyman_bound_in_sd)} SD above average). No pair scored that high. The bar shows the authors' estimated synchrony scores (factor scores), from ${num(fsMin)} to ${num(fsMax)}. They attribute the narrow range to shrinkage, which pulls estimates toward the mean. `,
         WB.cite("C-LAN-01"), " ", WB.cite("C-LAN-05")],
       table: () => ({
         columns: ["Level", { label: "Synchrony", num: true }, { label: "Published slope", num: true }, { label: "Slope from Table 2", num: true }],

@@ -30,6 +30,6 @@ The project generated groups of imaginary families so it could set the true inte
 
 Researchers who hold the recordings could compare results using each partner's own RSA. They could also match each baby with another mother's recording. If the pattern survives that swap, an explanation based on the particular pair becomes less convincing.
 
-A similar measurement problem arises in studies of social support and infant brain connections. [C-NEU-03] Some measures of a single connection had reliability of only 0.14 to 0.18. [C-NEU-06] The search found no direct evidence linking play synchrony to child brain scans. [C-NEU-11] The public descriptions checked also leave open which heart recordings the Pregnancy During the Pandemic study holds. [C-NEU-12]
+A similar measurement problem arises in studies of social support and infant brain connections. [C-NEU-03] Some measures of a single connection had reliability of only 0.14 to 0.18. [C-NEU-06] The search found no direct evidence linking play synchrony to child brain scans. [C-NEU-11] The public descriptions we checked do not say whether the Pregnancy During the Pandemic study recorded heart activity or coded play interactions. [C-NEU-12]
 
 AI agents prepared and checked this project using public sources and simulated data. They matched 67 quotations and 39 published numbers to source records. Those checks can catch a copied number with the wrong sign. They cannot tell you whether an interpretation is fair. No named researcher reviewed or endorsed this work.

@@ -191,7 +191,7 @@
   const TESTS = [
     { label: "Likelihood ratio", long: "Likelihood-ratio test of the joint model", color: "var(--series-2)", shape: "dot", get: (sc) => sc.latent_joint_test_variants && sc.latent_joint_test_variants.p_lrt },
     { label: "Robust Wald", long: "Robust Wald test of the joint model", color: "var(--wf-wald)", shape: "square", get: (sc) => sc.methods.latent_joint && sc.methods.latent_joint.reject },
-    { label: "Mean score", long: "Model of the average child score", color: "var(--neutral-mark)", shape: "diamond", get: (sc) => sc.methods.calibrated_two_stage && sc.methods.calibrated_two_stage.reject },
+    { label: "Average score model", long: "Average score model", color: "var(--neutral-mark)", shape: "diamond", get: (sc) => sc.methods.calibrated_two_stage && sc.methods.calibrated_two_stage.reject },
   ];
   WB.register("hidden-dose", () => {
     const dose = (sc) => Math.abs(sc.params.effect_hidden_moderator_interaction);
@@ -226,7 +226,6 @@
       }
       for (const t of TESTS) for (const sc of worlds) f.svg.append(mark(t.shape, x(dose(sc)), y(t.get(sc).rate), 5, t.color));
 
-      // With nothing hidden the likelihood-ratio test is already above its nominal rate.
       const l0 = lrt.get(first);
       if (!nearNominal(l0) && worlds.length > 2) {
         const px = x(dose(first)), stop = x(dose(worlds[2]));

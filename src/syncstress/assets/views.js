@@ -58,10 +58,10 @@
         [`A baby might look away just as the recording starts. With so few time windows, a brief change can shift a pair's score. Reliability tells us how much of the variation in scores reflects differences between pairs. Our estimate is ${d.reliability_score.toFixed(2)} on a scale of 0 to 1. Other reasonable assumptions give ${d.reliability_range[0].toFixed(2)} to ${d.reliability_range[1].toFixed(2)}. The paper did not measure this directly. Try extending the recording to about ${Math.round(minutesOf(d.epochs_for_half, PUB))} minutes. `, cite("C-AUD-03")],
         fig("reliability-cloud", {}, 3)) : null,
       sig && prop ? step("How often would we spot a real pattern?",
-        [`In a simulation, we can choose the answer in advance. We set a modest buffering effect of ${num(sig.target_interaction)} on a common scale. The minus sign means the link weakens as synchrony increases. We count a result as statistically significant when it passes a test for how surprising it would be if the interaction were zero. The joint model estimates synchrony and the child's score together. Our version found a significant interaction in ${pct(sig.methods.latent_joint.reject.rate, 1)} of the simulated studies. Among those results, ${pct(sig.methods.latent_joint.wrong_sign.rate)} pointed in the wrong direction. `, goto("stress", "Compare the simulations")],
+        [`In a simulation, we can choose the answer in advance. We set a modest buffering effect of ${num(sig.target_interaction)} on a common scale. The minus sign means the link weakens as synchrony increases. We count a result as statistically significant when it passes a test for how surprising it would be if the interaction were zero. The joint model estimates synchrony and the child's score together. We simulated the published design with ${int(sig.params.n_dyads)} pairs and ${num(minutesOf(sig.params.n_epochs, PUB), 0)} minutes of play. Our version of the model found a significant interaction in ${pct(sig.methods.latent_joint.reject.rate, 1)} of those studies. Among those results, ${pct(sig.methods.latent_joint.wrong_sign.rate)} pointed in the wrong direction. `, goto("stress", "Compare the simulations")],
         fig("cohort-rain", { scenario: "published_signal", compare: "proposed_signal", method: "latent_joint", controls: true }, 4)) : null,
       hid ? step("Could something else explain the pattern?",
-        [`Here, a hidden factor changes the link between the scores. Synchrony plays no part. Even so, the main test in the joint model flagged synchrony in ${pct(hid.methods.latent_joint.reject.rate, 1)} of simulated studies. A test working as intended would give about 5% false alarms.`,
+        [`We kept the same study design but gave a hidden factor an interaction of ${num(hid.params.effect_hidden_moderator_interaction)}. In this example, the hidden factor weakens the link between the scores. Synchrony plays no part. Even so, the main test in the joint model flagged synchrony in ${pct(hid.methods.latent_joint.reject.rate, 1)} of simulated studies. A test working as intended would give about 5% false alarms.`,
           lrt != null ? ` A different test of the same model flagged it in ${pct(lrt, 1)}. That test also gives extra false alarms without a hidden factor.` : "",
           ` A method that predicts only the average child score flagged it in ${pct(hid.methods.calibrated_two_stage.reject.rate, 1)}. It tends to overestimate uncertainty with short recordings. `, cite("C-AUD-08")],
         fig("hidden-dose", {}, 5)) : null,
@@ -138,7 +138,7 @@
     const where = (w) => w.text ? `“${w.text}”` : `${w.table}, row “${w.row}”` + (w.occurrence ? ` (entry ${w.occurrence + 1})` : "") + `, column ${w.column}`;
     const rows = DATA.published.values.map((v) => h("tr", {}, h("th", { scope: "row" }, v.label), h("td", { class: "num" }, String(v.value).replace("-", "−")), h("td", {}, where(v.where)),
       h("td", {}, h("span", { class: v.status === "match" ? "verified" : "unverified" }, v.status === "match" ? "Matches" : v.status))));
-    const STATUS = { consistent: ["ok", "Matches the paper"], derived: ["weak", "Our calculation"], flag: ["bad", "Needs more data"] };
+    const STATUS = { consistent: ["ok", "Matches the paper"], derived: ["weak", "Our calculation"], flag: ["bad", "Reason for caution"] };
     const checks = (DATA.audit ? DATA.audit.checks : []).map((c) => h("tr", {}, h("th", { scope: "row" }, c.label), h("td", {}, c.value), h("td", {}, c.how), h("td", {}, h("span", { class: "flag " + STATUS[c.status][0] }, STATUS[c.status][1]))));
     const d = DATA.audit && DATA.audit.derived;
     const paper = DATA.sources[DATA.published.source];
@@ -165,7 +165,7 @@
   }
 
   // ------------------------------------------------------------------- design
-  const ROLE = { target: ["series-1", "Link we want to test"], confounding: ["series-2", "Shared causes"], measurement: ["series-3", "How we measure it"], selection: ["series-5", "Who comes back"], bias: ["series-4", "Hidden factor"] };
+  const ROLE = { target: ["series-1", "Link we want to test"], confounding: ["series-2", "Other pathways"], measurement: ["series-3", "How we measure it"], selection: ["series-5", "Who comes back"], bias: ["series-4", "Hidden factor"] };
   function dagSvg() {
     const W = 1120, colW = 224, rowH = 62, bw = 200, bh = 46, pad = 10;
     const pos = {};
@@ -239,7 +239,7 @@
       const rule = sc.decision;
       const extras = h("ul", { class: "plain" },
         h("li", {}, `Reliability averaged ${sc.reliability_hat.mean.toFixed(2)} across studies, with a standard deviation of ${sc.reliability_hat.sd.toFixed(2)}. A value closer to 1 means less noise in each pair's synchrony score.`),
-        tests && tests.p_lrt ? h("li", {}, `The main test compares the interaction estimate with its uncertainty. This is a Wald test. When we put scores on a common scale first, it flagged ${pct(tests.p_standardized_robust.rate, 1)} of studies. A likelihood ratio test compares how well the model fits with and without an interaction. It flagged ${pct(tests.p_lrt.rate, 1)}.`) : null,
+        tests && tests.p_lrt ? h("li", {}, `A Wald test compares an estimate with its uncertainty. Our main test uses the interaction in its original units. We also tested the same model’s interaction in standard deviation units. This second Wald test flagged ${pct(tests.p_standardized_robust.rate, 1)} of studies. A likelihood ratio test compares how well the model fits with and without an interaction. It flagged ${pct(tests.p_lrt.rate, 1)}.`) : null,
         perm ? h("li", {}, `We shuffled recordings between families ${int(perm.n_permutations)} times in each of ${int(perm.usable)} studies. This test flagged ${pct(perm.permutation.rate, 1)} of studies, with a simulation standard error of ${pct(perm.permutation.mc_se, 1)}. For those same studies, the Wald test flagged ${pct(perm.wald.rate, 1)} and the likelihood ratio test flagged ${pct(perm.lrt_chi2.rate, 1)}.`) : null,
         sc.variance_trend_reject ? h("li", {}, `In ${pct(sc.variance_trend_reject.rate)} of studies, we detected a change in the spread of child scores as the mother's symptoms increased.`) : null,
         rule && rule.supported ? h("li", {}, `On a second person's rating scale, the true interaction was ${num(sc.target_on_informant_scale)}. The main test found a significant negative interaction in ${pct(rule.condition_1_primary_negative_and_significant.rate, 1)} of studies. Our rule supported buffering in ${pct(rule.supported.rate, 1)}, ruled out a meaningful effect in ${pct(rule.refuted.rate, 1)} and left ${pct(rule.neither_supported_nor_refuted.rate, 1)} undecided. We shortened the proposed test to ${int(rule.n_permutations)} shuffles instead of 999 and switched mothers once.`) : null,

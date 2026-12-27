@@ -35,7 +35,7 @@ The original type of model uses both the average child score and how widely scor
 
 **A2. One person's response explains the result.** Even strangers' recordings can look synchronized. [C-MEA-04] Movement and speaking affect RSA. [C-MEA-07] [C-MEA-08] Both people might move when a toy appears. [C-MEA-09] Repeat the analysis after accounting for breathing and movement. Compare 15-second and 30-second periods for mothers. The evidence cited for short periods concerns infants, while a published adult method used 30 seconds. [C-LAN-12] [C-MEA-05] [C-MEA-06]
 
-Check a period without interaction too. In another sample, synchrony during that period changed several associations. For child internalizing, the direction reversed compared with play. [C-SYN-02] [C-SYN-17]
+Check a period without interaction too. In another sample, several associations varied with synchrony during that period. For child internalizing, the direction reversed compared with play. [C-SYN-02] [C-SYN-17]
 
 **A3. The task changes the direction.** Compare play and stress in the same pairs. A weaker symptom link during play and a stronger link under stress could both be real. Studies of conflict, parenting, and anxiety suggest reasons to test this possibility. [C-SYN-03] [C-SYN-04] [C-SYN-05] [C-SYN-08] [C-LAN-10] The simulation covered play only.
 

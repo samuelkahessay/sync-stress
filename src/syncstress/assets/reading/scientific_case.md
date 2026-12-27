@@ -16,9 +16,9 @@ The correlation between the two scores was 0.18, a small positive association on
 
 ### What happened when another team tried it?
 
-Somers found the same direction in another sample. At 36 months the play interaction was -3.04. The studies used different measures, so the sizes are hard to compare. [C-SYN-01] [C-SYN-16] A related preschool study also found a protective pattern when teachers rated the children. [C-SYN-11]
+Somers found the same direction in another sample. At 36 months the play interaction was -3.04. The studies used different measures, so the sizes are hard to compare. [C-SYN-01] [C-SYN-16] A preschool study looked at children who tended to hold back in unfamiliar situations. Their caregivers watched without joining in. When caregivers showed little warmth, children with higher synchrony had fewer emotional difficulties according to their teachers. [C-SYN-11]
 
-But Somers also measured the pair while they sat without interacting. Those scores changed several associations. [C-SYN-02] For the same child outcome, the coefficient was now positive, +1.69. [C-SYN-17] What, exactly, did those recordings capture?
+But Somers also measured the pair while they sat without interacting. Several associations varied with synchrony during that quiet period. [C-SYN-02] For the same child outcome, the coefficient was now positive, +1.69. [C-SYN-17] What, exactly, did those recordings capture?
 
 For older children in conflict, greater synchrony went with a stronger symptom link. [C-SYN-03] Other research links synchrony to sensitivity to both positive and negative parenting, or to maternal anxiety. [C-SYN-04] [C-SYN-05] [C-SYN-06] The average mother and child RSA link is modest. [C-SYN-07] Two reviews and the original authors caution that the meaning of synchrony can depend on the situation. [C-SYN-08] [C-SYN-09] [C-LAN-10]
 
