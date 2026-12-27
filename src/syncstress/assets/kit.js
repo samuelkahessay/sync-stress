@@ -65,27 +65,36 @@
   const scenarioByKey = new Map(DATA.scenarios.map((sc) => [sc.key, sc]));
   const claimById = new Map(DATA.claims.map((c) => [c.id, c]));
   const METHOD = {
-    naive_two_stage: { label: "Baseline", description: "Per-dyad observed slope entered as the moderator, classical errors" },
-    latent_joint: { label: "Latent model", description: "Re-implementation of the published model class, fitted from a fixed set of starting values under a lower bound on the outcome's residual variance, best solution kept. Robust Wald test. No estimate when the solution is improper" },
-    latent_joint_single: { label: "Latent model, one start", description: "The same model fitted once from regression starting values, as a program run with its defaults would" },
-    calibrated_two_stage: { label: "Mean structure only", description: "Calibrated synchrony score, robust errors that include the first stage. Ignores outcome variance" },
-    "adjusted.calibrated_two_stage": { label: "+ own-RSA products", description: "Mean structure only, adding maternal symptoms × each partner's own mean RSA" },
-    "surrogate.calibrated_two_stage": { label: "Re-paired mothers", description: "The same analysis after every infant is paired with another dyad's mother" },
-    permutation: { label: "Shuffled-family permutation", description: "Latent model again, judged by the rank of its likelihood-ratio statistic after each dyad's physiology is assigned to another family. Exact only when physiology is exchangeable across families, which fails if synchrony is related to symptoms or the outcome. Run for the published-design scenarios that show a value." },
+    naive_two_stage: { label: "Raw scores", description: "Use each pair's measured synchrony as if the score were exact." },
+    latent_joint: { label: "Joint model", description: "Estimate synchrony and the child's score together, as in the published approach. Try several starting points and keep the best fit. Reject fits that rely on the minimum allowed amount of unexplained variation." },
+    latent_joint_single: { label: "Joint model, one start", description: "Use the same model with a single starting point. The search can stop at a different answer." },
+    calibrated_two_stage: { label: "Average score model", description: "First estimate synchrony from the recording. Then predict the average child score, allowing for error in the first step. This method leaves out changes in the spread of scores." },
+    "adjusted.calibrated_two_stage": { label: "Include each person's RSA", description: "Check whether the mother's or baby's own average RSA changes the link between symptoms and child scores." },
+    "surrogate.calibrated_two_stage": { label: "Switch mothers", description: "Repeat the average score model after matching each baby with a different mother." },
+    latent_joint_corr: { label: "Joint model with related measures", description: "Allow a pair's starting RSA, change over time and synchrony to vary together." },
+    latent_joint_hetero: { label: "Joint model with changing spread", description: "Let the unexplained spread of child scores vary with the mother's symptoms." },
+    "adjusted.latent_joint": { label: "Joint model with individual RSA", description: "Check whether each person's average RSA changes the link between the two scores." },
+    "surrogate.latent_joint": { label: "Joint model with switched mothers", description: "Repeat the joint model with different pairings." },
+    "surrogate.naive_two_stage": { label: "Raw scores with switched mothers", description: "Use measured scores after changing the pairings." },
+    "observer.calibrated_two_stage": { label: "Average score model with a second rater", description: "Someone other than the mother rates the child." },
+    "observer.latent_joint": { label: "Joint model with a second rater", description: "Someone other than the mother rates the child." },
+    "observer_adjusted.calibrated_two_stage": { label: "Second rater with extra checks", description: "Also check whether either person's RSA level or the baby's distress changes the link." },
+    "surrogate_observer.calibrated_two_stage": { label: "Second rater with switched mothers", description: "Use a second person's rating and switch the pairs." },
+    permutation: { label: "Shuffle families", description: "Compare the joint model's result with results after moving both heart recordings together to a different family. This test is exact only if recordings are interchangeable across families." },
   };
-  const STANCE = { supports: "Supports the buffering reading", challenges: "Challenges it", context: "Context" };
-  const KIND = { finding: "Published finding, quote verified", inference: "This project's inference", gap: "Not found by search" };
+  const STANCE = { supports: "Supports buffering", challenges: "Questions buffering", context: "Background" };
+  const KIND = { finding: "Published finding", inference: "Our interpretation", gap: "Open question" };
 
   // Icons are 14-unit squares stroked in currentColor, so the chip's text colour carries them: [path, stroke width].
   const DOTS = "M3.5 3.5h.01M7 3.5h.01M10.5 3.5h.01M3.5 7h.01M7 7h.01M10.5 7h.01M3.5 10.5h.01M7 10.5h.01M10.5 10.5h.01";
   const BASIS = {
-    published: { label: "Arithmetic on published numbers", icon: [["M3 1.5h5.5l2.5 2.5v8.5H3z", 1.3], ["M5 6.5h4M5 9h4", 1.3]] },
-    synthetic: { label: "Synthetic cohorts, truth known", icon: [[DOTS, 2.4]] },
-    formula: { label: "Planning formula", icon: [["M1.5 12.5C5 12.5 6.5 2 12.5 1.5", 1.4], ["M1.5 12.5h11", 1]] },
-    illustration: { label: "Illustration from the planning formula, not data", icon: [["M1.5 9.5c2-5 4-5 5.5-1.5s4 3.5 5.5-3", 1.4], ["M1.5 12.5h2M6 12.5h2M10.5 12.5h2", 1]] },
-    example: { label: "One synthetic example cohort", icon: [["M7 2a5 5 0 1 0 0 10a5 5 0 1 0 0-10", 1.3], ["M7 7h.01", 3]] },
-    evidence: { label: "Evidence base, sources checked", icon: [["M2 7.5l3 3 7-7", 1.6]] },
-    assumption: { label: "Assumed structure, not a result", icon: [["M2.5 3.5h3v3h-3zM8.5 7.5h3v3h-3z", 1.2], ["M5.5 5l3 4", 1.2]] },
+    published: { label: "Calculated from the paper", icon: [["M3 1.5h5.5l2.5 2.5v8.5H3z", 1.3], ["M5 6.5h4M5 9h4", 1.3]] },
+    synthetic: { label: "Simulated studies", icon: [[DOTS, 2.4]] },
+    formula: { label: "Estimate for a future study", icon: [["M1.5 12.5C5 12.5 6.5 2 12.5 1.5", 1.4], ["M1.5 12.5h11", 1]] },
+    illustration: { label: "Illustration based on a formula", icon: [["M1.5 9.5c2-5 4-5 5.5-1.5s4 3.5 5.5-3", 1.4], ["M1.5 12.5h2M6 12.5h2M10.5 12.5h2", 1]] },
+    example: { label: "Simulated example", icon: [["M7 2a5 5 0 1 0 0 10a5 5 0 1 0 0-10", 1.3], ["M7 7h.01", 3]] },
+    evidence: { label: "Research evidence", icon: [["M2 7.5l3 3 7-7", 1.6]] },
+    assumption: { label: "Ideas to test", icon: [["M2.5 3.5h3v3h-3zM8.5 7.5h3v3h-3z", 1.2], ["M5.5 5l3 4", 1.2]] },
   };
   function basisChip(key) {
     const b = BASIS[key];
@@ -498,19 +507,19 @@
   const drawer = document.getElementById("drawer");
   function sourceBlock(src) {
     return h("dl", { class: "kv" },
-      h("dt", {}, "Source"), h("dd", {}, src.citation, " ", h("a", { href: src.url, rel: "noopener", target: "_blank" }, "open record")),
-      h("dt", {}, "Design"), h("dd", {}, src.design),
-      h("dt", {}, "Sample"), h("dd", {}, src.sample),
+      h("dt", {}, "Source"), h("dd", {}, src.citation, " ", h("a", { href: src.url, rel: "noopener", target: "_blank" }, "Read the source")),
+      h("dt", {}, "Method"), h("dd", {}, src.design),
+      h("dt", {}, "Who or what"), h("dd", {}, src.sample),
       h("dt", {}, "Limits"), h("dd", {}, src.limitations),
-      h("dt", {}, "Read as"), h("dd", {}, { fulltext: "full text", abstract: "abstract only", page: "public web page" }[src.access] || src.access));
+      h("dt", {}, "We checked"), h("dd", {}, { fulltext: "full text", abstract: "the summary only", page: "public web page" }[src.access] || src.access));
   }
   function verification(c) {
     const rec = DATA.log[c.id];
-    if (c.kind !== "finding") return h("p", { class: "meta" }, c.kind === "gap" ? "A search result, not a published finding. Provisional." : "Reasoning or arithmetic by this project, not a published result.");
-    if (!rec) return h("p", { class: "meta unverified" }, "Quote not yet checked against its source.");
+    if (c.kind !== "finding") return h("p", { class: "meta" }, c.kind === "gap" ? "Our search left this question open. Another study may have addressed it." : "This is our interpretation or calculation based on the sources.");
+    if (!rec) return h("p", { class: "meta unverified" }, "We have not checked this quote yet.");
     const where = { pubmed: "the PubMed abstract", pmc: "the PubMed Central full text", crossref: "the Crossref record", page: "the public page" }[rec.origin];
     return h("p", { class: "meta " + (rec.status === "match" ? "verified" : "unverified") },
-      rec.status === "match" ? `Quote found verbatim in ${where} (${int(rec.record_chars)} characters fetched), checked ${DATA.checked_at}.` : `Quote check: ${rec.status}.`);
+      rec.status === "match" ? `We matched the exact words in ${where} on ${DATA.checked_at}.` : `The quote check returned “${rec.status}”.`);
   }
   function claimBody(c, compact) {
     const parts = [
@@ -518,15 +527,15 @@
         c.stance !== "context" ? h("span", { class: `tag ${c.stance}` }, STANCE[c.stance]) : null, c.nodes.map((n) => h("span", { class: "tag" }, n))),
       h("p", { class: "claim-statement" }, c.statement),
       c.quote ? h("blockquote", {}, "“" + c.quote + "”") : null,
-      c.quote && c.locator ? h("p", { class: "meta" }, `Where: ${c.locator}.`) : null,
-      c.basis ? h("p", {}, h("strong", {}, "Basis. "), c.basis) : null,
-      c.uncertainty ? h("p", {}, h("strong", {}, "Uncertainty. "), c.uncertainty) : null,
+      c.quote && c.locator ? h("p", { class: "meta" }, `In the source · ${c.locator}`) : null,
+      c.basis ? h("p", {}, h("strong", {}, "How we got there. "), c.basis) : null,
+      c.uncertainty ? h("p", {}, h("strong", {}, "What remains uncertain. "), c.uncertainty) : null,
       verification(c),
     ];
     const srcs = (c.sources || []).map((id) => DATA.sources[id]).filter(Boolean);
     if (srcs.length) {
       const blocks = srcs.map(sourceBlock);
-      parts.push(compact ? h("details", {}, h("summary", {}, srcs.length === 1 ? "Source, design, sample and limits" : `${srcs.length} sources`), blocks) : h("div", {}, blocks));
+      parts.push(compact ? h("details", {}, h("summary", {}, srcs.length === 1 ? "See the study and its limits" : `See all ${srcs.length} sources and their limits`), blocks) : h("div", {}, blocks));
     }
     return parts;
   }
@@ -540,11 +549,12 @@
     const c = claimById.get(id);
     if (!c) return;
     drawerReturn = document.activeElement;
-    drawer.replaceChildren(h("button", { class: "btn close", type: "button", onclick: closeDrawer }, "Close"), h("h3", {}, "Claim"), ...claimBody(c, false));
+    drawer.replaceChildren(h("button", { class: "btn close", type: "button", onclick: closeDrawer }, "Close"), h("h3", {}, "Evidence and sources"), ...claimBody(c, false));
     drawer.hidden = false;
+    drawer.scrollTop = 0;
     drawer.querySelector(".close").focus();
   }
-  const cite = (id) => h("button", { class: "cite", type: "button", "data-claim": id }, id);
+  const cite = (id) => h("button", { class: "cite", type: "button", "data-claim": id, "aria-label": `Read the evidence for ${id}` }, id);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeDrawer(); tip.hide(); } });
   document.addEventListener("click", (e) => {
     const button = e.target.closest(".cite");

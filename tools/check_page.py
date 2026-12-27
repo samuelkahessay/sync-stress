@@ -1,7 +1,7 @@
 """Open the workbench page in headless Chromium and check every route draws.
 
 Builds the page to a temporary folder, then loads each route (the seven tabs and the figure gallery) in light and
-dark at 1400 px, the overview and gallery at 390 px, and the overview with no ?theme so the system's dark setting
+dark at 1400 px and 390 px, and the overview with no ?theme so the system's dark setting
 decides. Every load tells the page the system prefers dark. Each load reads the DOM and writes a full-page screenshot
 to --out. A load fails when the page logs anything to the console, asks the network for anything, shows a figure
 error, leaves a plot undrawn, draws the wrong theme, or lacks the content that route always has. The gallery must
@@ -38,19 +38,19 @@ KIT_EXPECTED_CONSOLE = '[kit-check-missing]'
 
 # Text or markup each route always contains once its view has rendered.
 EXPECTED = {
-    "overview": ["How this was checked", "Synthetic data only.", "Nothing here shows the published finding is wrong.", 'class="tile"',
+    "overview": ["How we checked the evidence", "Simulations use synthetic data only.", "respiratory sinus arrhythmia (RSA)",
+                 "Our simulations cannot show that the published finding was wrong.", 'class="tile"',
                  *(f'id="{name}"' for name in ("dyad-trace", "published-fan", "reliability-cloud", "cohort-rain", "hidden-dose", "impostors", "power-landscape", "decision-rule")),
                  "Figure 8"],
-    "evidence": ["Evidence map", 'class="claim"', 'id="claim-map"'],
-    "published": ["What the published numbers imply", "Inputs, each tied to where it is printed", 'id="published-fan"', 'id="retrodesign"', 'id="variance-u"'],
-    "design": ["Causal design", 'class="dag wb-svg"', 'id="causal-diagram"', "Every edge, with what supports it"],
-    "stress": ["Stress test on synthetic cohorts", 'id="world-matrix"', 'id="cohort-rain"', 'id="hidden-dose"', 'id="impostors"', 'id="decision-rule"'],
-    "calculator": ["Design calculator", 'id="power-landscape"', 'id="reliability-cloud"', "Usable recording per dyad", "Dyads needed for 80% power"],
-    "documents": ["Reviewer brief", 'class="doc"'],
+    "evidence": ["What supports the buffering idea?", 'class="claim"', 'id="claim-map"'],
+    "published": ["What did the researchers find?", "Find each number in the paper", "Pairs who joined the study", 'id="published-fan"', 'id="retrodesign"', 'id="variance-u"'],
+    "design": ["How could a new study test buffering?", 'class="dag wb-svg"', 'id="causal-diagram"', "What each arrow means"],
+    "stress": ["Can the tests find the right answer?", "How the methods differ", 'id="world-matrix"', 'id="cohort-rain"', 'id="hidden-dose"', 'id="impostors"', 'id="decision-rule"'],
+    "calculator": ["How many pairs would your study need?", 'id="power-landscape"', 'id="reliability-cloud"', "Play time recorded per pair", "Pairs needed for 80% power"],
+    "documents": ["The big question", "Read the full technical document on GitHub", 'class="doc"'],
     "gallery": ["0 figure errors", 'class="gallery-name"'],
     "kit": ["KIT OK"],
 }
-NARROW_ROUTES = ("overview", "gallery")
 LOCAL_SCHEMES = {"file", "data", "blob", "about"}
 MAX_SHOT_HEIGHT = 8000
 
@@ -197,7 +197,7 @@ PROBE = """(() => {
   root.dataset.theme = "dark";
   const dark = plane();
   if (set === undefined) delete root.dataset.theme; else root.dataset.theme = set;
-  return { isDark: WB.isDark(), darkTokens: now === dark, reducedMotion: WB.reducedMotion, width: innerWidth };
+  return { isDark: WB.isDark(), darkTokens: now === dark, reducedMotion: WB.reducedMotion, width: innerWidth, overflow: root.scrollWidth - root.clientWidth };
 })()"""
 
 
@@ -266,6 +266,8 @@ def run(browser: DevTools, page: Path, load: Load, out: Path, height: int) -> li
         found.append(f"expected the {'dark' if dark else 'light'} theme, got isDark={probe['isDark']}, dark tokens={probe['darkTokens']}")
     if probe["reducedMotion"] != load.reduced_motion:
         found.append(f"WB.reducedMotion is {probe['reducedMotion']} with prefers-reduced-motion {'on' if load.reduced_motion else 'off'}")
+    if probe["overflow"] > 1:
+        found.append(f'the page overflows the viewport by {probe["overflow"]} px')
     if probe["width"] != load.width:
         found.append(f"the viewport is {probe['width']} px wide, not {load.width}")
     return found
@@ -283,7 +285,7 @@ def main() -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     # The dark loads run with reduced motion, so their screenshots show the cohort dots where they land.
     loads = [Load(route, theme, 1400, reduced_motion=theme == "dark") for route in EXPECTED if route != "kit" for theme in ("light", "dark")]
-    loads += [Load(route, theme, 390) for route in NARROW_ROUTES for theme in ("light", "dark")]
+    loads += [Load(route, theme, 390) for route in EXPECTED if route != "kit" for theme in ("light", "dark")]
     loads += [Load("overview", "system", 1400), Load("kit", "light", 1400), Load("kit", "dark", 1400, reduced_motion=True)]
     with tempfile.TemporaryDirectory() as tmp:
         page = workbench.build(Path(tmp) / "index.html")

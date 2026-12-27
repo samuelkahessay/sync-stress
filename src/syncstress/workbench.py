@@ -1,7 +1,7 @@
 """Assemble workbench/index.html: one self-contained page, no network requests.
 
-The page is a view of files that already exist: evidence/*.json, docs/*.md and
-results/*.json. Nothing is computed here except counts for the summary tiles.
+Student explanations live in assets. Quotes, citations and numerical results
+come from the research files in evidence and results.
 """
 from __future__ import annotations
 
@@ -17,26 +17,26 @@ ROOT = Path(__file__).resolve().parents[2]
 ASSETS = Path(__file__).resolve().parent / "assets"
 
 NODES = {
-    "H1": ("Dyad-specific buffering", "Play synchrony weakens the link between maternal symptoms and child internalizing."),
-    "A1": ("Noise, selection, hidden moderator", "The estimate is what a noisy score and this model class return anyway."),
-    "A2": ("Not dyadic", "The moderator is one partner's physiology or behaviour, not the coupling."),
-    "A3": ("Context-dependent sign", "Synchrony buffers in calm play and amplifies under stress."),
-    "A4": ("Confounded exposure, one reporter", "The association being moderated is not an effect of exposure."),
-    "A5": ("Scale and functional form", "The interaction comes from a skewed score or omitted nonlinearity."),
-    "DESIGN": ("Design and measurement", "What was measured, how, and how well."),
-    "NEURO": ("Neuroimaging", "What is and is not known about brain measures here."),
-    "CONTEXT": ("People and cohort", "Public descriptions used as starting points only."),
+    "H1": ("The pair matters", "The link between the mother's symptoms and the child's difficulties is weaker when their RSA changes together."),
+    "A1": ("A misleading estimate", "Short recordings, chance or a hidden factor could make synchrony look important."),
+    "A2": ("One person matters", "The mother's or baby's own response could explain the pattern."),
+    "A3": ("The setting matters", "The link might weaken during calm play and grow stronger under stress."),
+    "A4": ("Shared risks or ratings", "Family circumstances or one person rating both scores could explain the link."),
+    "A5": ("How we score answers", "The pattern could reflect how we add up answers or fit a straight line to a curve."),
+    "DESIGN": ("How studies work", "What did researchers measure? How well did the measures work?"),
+    "NEURO": ("Brain scans", "What can brain studies tell us about this question?"),
+    "CONTEXT": ("Research groups", "Public descriptions suggest where to look for more evidence."),
 }
 # The published method's epoch length [C-LAN-02]. The simulator counts epochs, not seconds.
 EPOCH_SECONDS = 15
 DOCS = (
-    ("brief", "Reviewer brief"),
-    ("scientific_case", "Scientific case"),
-    ("study_design", "Study design"),
-    ("results", "Stress-test results"),
-    ("preregistration_plan", "Validation plan"),
-    ("novelty_search", "Novelty search"),
-    ("decisions", "Decisions and limits"),
+    ("brief", "The big question"),
+    ("scientific_case", "Competing explanations"),
+    ("study_design", "A new study"),
+    ("results", "Simulation results"),
+    ("preregistration_plan", "How to test the idea"),
+    ("novelty_search", "What others have tried"),
+    ("decisions", "Choices and limits"),
 )
 
 
@@ -49,7 +49,7 @@ def _inline(text: str) -> str:
     text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"(?<![\w*])\*([^*\n]+)\*(?![\w*])", r"<em>\1</em>", text)
     text = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2" rel="noopener">\1</a>', text)
-    return re.sub(r"\[(C-[A-Z0-9-]+)\]", r'<button class="cite" data-claim="\1">\1</button>', text)
+    return re.sub(r"\[(C-[A-Z0-9-]+)\]", r'<button class="cite" data-claim="\1" aria-label="Read the evidence for \1">\1</button>', text)
 
 
 def _cells(line: str) -> list[str]:
@@ -160,40 +160,61 @@ def _design(params) -> dict:
 def collect() -> dict:
     """Everything the page shows, read from the files that hold it."""
     evidence = ROOT / "evidence"
+    reading = _json(ASSETS / "evidence.json")
+    study = _json(ASSETS / "study.json")
     claims = _json(evidence / "claims.json")
+    sources = _json(evidence / "sources.json")
+    for claim in claims:
+        claim.update(reading["claims"][claim["id"]])
+    for source in sources:
+        source.update(reading["sources"][source["id"]])
+    dag = _json(evidence / "dag.json")
+    diagram = reading["dag"]
+    dag["note"] = diagram["note"]
+    for node in dag["nodes"]:
+        node["indirect"] = node["status"] == "latent" or node["status"].startswith("unmeasured")
+        node.update(diagram["nodes"][node["id"]])
+    for edge in dag["edges"]:
+        edge["note"] = diagram["edges"][f"{edge['source']}->{edge['target']}"]
     log = _json(evidence / "verification_log.json", {"records": [], "published_values": [], "checked_at": None})
     published = _json(evidence / "published_values.json")
     status = {r["key"]: r["status"] for r in log.get("published_values", [])}
     for entry in published["values"]:
         entry["status"] = status.get(entry["key"], "not checked")
+        entry["label"] = study["quantities"][entry["key"]]
+    audit = _json(ROOT / "results" / "published_audit.json")
+    for check in audit["checks"] if audit else []:
+        check["label"], check["how"] = study["checks"][check["label"]]
     scenarios = [_json(p) for p in sorted((ROOT / "results" / "scenarios").glob("*.json"))]
+    for scenario in scenarios:
+        scenario["title"], scenario["question"] = study["scenarios"][scenario["key"]]
     from .audit import OTHER_R2, PLANNING
     from .scenarios import PROPOSED, PUBLISHED, SCENARIOS
+    from .simulate import REFUTATION_BOUND
 
     order = {s.key: i for i, s in enumerate(SCENARIOS)}
     scenarios.sort(key=lambda s: order.get(s["key"], 99))
     docs = {}
     for name, title in DOCS:
-        path = ROOT / "docs" / f"{name}.md"
-        if path.exists():
-            docs[name] = {"title": title, "html": markdown_to_html(path.read_text())}
+        path = ASSETS / "reading" / f"{name}.md"
+        docs[name] = {"title": title, "html": markdown_to_html(path.read_text())}
     return {
         "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "nodes": {k: {"title": t, "summary": s} for k, (t, s) in NODES.items()},
         "claims": claims,
-        "sources": {s["id"]: s for s in _json(evidence / "sources.json")},
+        "sources": {s["id"]: s for s in sources},
         "log": {r["claim"]: r for r in log["records"]},
         "checked_at": log.get("checked_at"),
         "published": published,
-        "audit": _json(ROOT / "results" / "published_audit.json"),
+        "audit": audit,
         "optimizer_check": _json(ROOT / "results" / "optimizer_check.json"),
-        "dag": _json(evidence / "dag.json"),
+        "dag": dag,
         "scenarios": scenarios,
         "grid": _json(ROOT / "results" / "design_grid.json", {"cells": []}),
         "first_stage_error_check": _json(ROOT / "results" / "first_stage_error_check.json"),
         "example": _example(),
         "designs": {"published": _design(PUBLISHED), "proposed": _design(PROPOSED)},
-        "constants": {"other_r2": OTHER_R2, "planning": dict(PLANNING)},
+        "constants": {"other_r2": OTHER_R2, "planning": dict(PLANNING), "refutation_bound": REFUTATION_BOUND},
         "docs": docs,
     }
 

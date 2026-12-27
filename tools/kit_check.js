@@ -167,6 +167,54 @@
     check("inView", seen === 1, seen);
     spot.remove();
 
+    const visit = (name) => document.querySelector(`[data-tab="${name}"]`).click();
+    const start = document.querySelector('[data-tab="overview"]');
+    start.focus();
+    start.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    check("keyboard opens evidence", document.activeElement.dataset.tab === "evidence" && document.querySelector("#claim-map"));
+    const search = document.querySelector("input[type=search]");
+    search.value = "C-LAN-01";
+    search.dispatchEvent(new Event("input"));
+    check("search by reference", document.querySelectorAll("article.claim").length === 1);
+    visit("documents");
+    for (const [i, [name, doc]] of Object.entries(WB.DATA.docs).entries()) {
+      const nav = document.querySelectorAll(".docnav button");
+      check(`guide button ${name}`, nav[i].textContent === doc.title);
+      nav[i].click();
+      const guide = document.querySelector(".doc");
+      check(`guide text ${name}`, guide.querySelector("h2") && guide.textContent.length > 300);
+      check(`technical original ${name}`, guide.nextElementSibling.href.endsWith(`/sync-stress/blob/main/docs/${name}.md`));
+      const reference = guide.querySelector(".cite");
+      if (reference) {
+        reference.click();
+        check(`guide evidence ${name}`, !drawer.hidden && drawer.textContent.includes(WB.claim(reference.dataset.claim).statement));
+        WB.closeDrawer();
+      }
+    }
+    visit("stress");
+    await sleep(100);
+    const scenarios = document.querySelectorAll("#world-matrix .wf-row");
+    check("all simulation rows", scenarios.length === WB.DATA.scenarios.length);
+    for (const row of scenarios) {
+      const sc = WB.scenario(row.dataset.key);
+      row.querySelector("button").click();
+      const detail = document.getElementById("world-detail");
+      check(`scenario question ${sc.key}`, detail.textContent.includes(sc.question));
+      check(`method names ${sc.key}`, Object.keys(sc.methods).every((key) => detail.textContent.includes(WB.METHOD[key].label)));
+    }
+    visit("calculator");
+    const input = (key) => document.getElementById("f-" + key);
+    check("original sample size", +input("dyads").value === WB.DATA.designs.published.n_dyads);
+    input("direct").click();
+    check("known reliability hides recording charts", input("reliability") && !document.querySelector(".calc-charts").getClientRects().length);
+    input("direct").click();
+    input("epochSeconds").value = "60";
+    input("epochSeconds").dispatchEvent(new Event("input"));
+    check("short recording explains missing power", document.querySelector(".tiles").textContent.includes("too few time windows"));
+    document.querySelector(".presets .btn").click();
+    check("a valid recording restores estimates", document.querySelector(".calc-charts").getClientRects().length && document.querySelector(".tile-value"));
+    visit("overview");
+    await sleep(100);
     check("no errors raised", WB.errors.length === errorsBefore, JSON.stringify(WB.errors.slice(errorsBefore)));
   } catch (err) {
     failures.push(`threw: ${err && err.stack ? err.stack : err}`);

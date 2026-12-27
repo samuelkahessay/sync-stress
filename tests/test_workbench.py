@@ -25,7 +25,7 @@ def test_markdown_subset():
         "1. one\n2. two\n   continued\n\n- x\n\n> quoted\n\n```\nraw <tag>\n```\n"
     )
     assert "<h1>Title</h1>" in html
-    assert '<button class="cite" data-claim="C-LAN-01">C-LAN-01</button>' in html
+    assert 'data-claim="C-LAN-01" aria-label="Read the evidence for C-LAN-01">C-LAN-01</button>' in html
     assert "<strong>bold</strong>" in html and "<code>code</code>" in html
     assert "<th>a</th>" in html and "<td>2</td>" in html
     assert "<ol><li>one</li><li>two continued</li></ol>" in html
@@ -64,7 +64,7 @@ def test_page_loads_every_script_once_in_order(page):
 
 
 def test_page_says_the_data_are_synthetic(page):
-    assert "Synthetic data only." in page
+    assert "Simulations use synthetic data only." in page
 
 
 def test_page_carries_every_claim_source_and_check(page):
@@ -97,8 +97,8 @@ def test_scripts_parse(name):
 
 
 # Conventional levels a script may write as a percentage: the residual-variance bound, the nominal test level,
-# the planning power targets, the confidence level, and full width. Anything else is a result and must come from DATA.
-CONVENTIONAL_PERCENTAGES = {"1", "5", "50", "80", "95", "100"}
+# the planning power targets, the confidence levels, and full width. Anything else is a result and must come from DATA.
+CONVENTIONAL_PERCENTAGES = {"1", "5", "50", "80", "90", "95", "100"}
 
 
 @pytest.mark.parametrize("name", [n for n in _page_js()])
@@ -149,10 +149,12 @@ def test_the_page_uses_one_definition_of_reliability():
 def test_the_page_uses_the_audits_constants(page):
     """The calculator reads its residual variance and planning variances from DATA, which holds the audit's own values."""
     from syncstress.audit import OTHER_R2, PLANNING
+    from syncstress.simulate import REFUTATION_BOUND
 
     constants = _data(page)["constants"]
     assert constants["other_r2"] == OTHER_R2
     assert constants["planning"] == PLANNING
+    assert constants["refutation_bound"] == REFUTATION_BOUND
 
 
 def test_the_page_designs_are_the_scenarios(page):
@@ -190,3 +192,78 @@ def test_the_page_data_is_strict_json_even_when_a_result_is_missing():
     cleaned = workbench._finite({"a": float("nan"), "b": [1.0, float("inf"), {"c": -float("inf"), "d": 2}], "e": "NaN"})
     assert cleaned == {"a": None, "b": [1.0, None, {"c": None, "d": 2}], "e": "NaN"}
     json.dumps(cleaned, allow_nan=False)
+
+
+def test_reading_guides_and_source_links(page):
+    data = _data(page)
+    assert set(data["docs"]) == {p.stem for p in (ROOT / "docs").glob("*.md")}
+    for name, doc in data["docs"].items():
+        assert doc["title"] and "<h2>" in doc["html"], name
+        original = (ROOT / "docs" / f"{name}.md").read_text()
+        assert doc["html"] != workbench.markdown_to_html(original)
+        for claim in re.findall(r"\[(C-[A-Z0-9-]+)\]", original):
+            assert f'data-claim="{claim}"' in doc["html"], (name, claim)
+    assert "https://github.com/samuelkahessay/sync-stress" in page
+    assert "github.com/samuelkahessay/syncstress" not in page
+
+
+def test_student_copy_preserves_records_and_citations(page):
+    data = _data(page)
+    for filename, fields in (("claims", {"statement", "uncertainty", "basis"}),
+                             ("sources", {"design", "sample", "limitations"})):
+        originals = json.loads((ROOT / "evidence" / f"{filename}.json").read_text())
+        shown = data[filename] if filename == "sources" else {c["id"]: c for c in data["claims"]}
+        assert set(shown) == {item["id"] for item in originals}
+        for record in originals:
+            current = shown[record["id"]]
+            assert current.keys() == record.keys()
+            for key, value in record.items():
+                if key in fields:
+                    assert current[key] or not value
+                else:
+                    assert current[key] == value
+    dag = json.loads((ROOT / "evidence" / "dag.json").read_text())
+    for before, after in zip(dag["nodes"], data["dag"]["nodes"], strict=True):
+        for key in ("id", "col", "row"):
+            assert before[key] == after[key]
+        assert after["indirect"] == bool(re.search(r"latent|unmeasured", before["status"]))
+    for before, after in zip(dag["edges"], data["dag"]["edges"], strict=True):
+        assert {**before, "note": after["note"]} == after
+
+
+def test_student_copy_preserves_numbers(page):
+    data = _data(page)
+    values = json.loads((ROOT / "evidence" / "published_values.json").read_text())["values"]
+    for before, after in zip(values, data["published"]["values"], strict=True):
+        assert after["label"] and "_" not in after["label"]
+        assert {k: after[k] for k in before} == before
+    audit = json.loads((ROOT / "results" / "published_audit.json").read_text())
+    assert audit["derived"] == data["audit"]["derived"]
+    for before, after in zip(audit["checks"], data["audit"]["checks"], strict=True):
+        assert (after["value"], after["status"]) == (before["value"], before["status"])
+    for sc in data["scenarios"]:
+        before = json.loads((ROOT / "results" / "scenarios" / f"{sc['key']}.json").read_text(),
+                            parse_constant=lambda _: None)
+        assert sc["question"] and sc["title"]
+        assert sc == {**before, "question": sc["question"], "title": sc["title"]}
+
+
+def test_reading_guide_tables_match_simulations(page):
+    data = _data(page)
+    scenarios = {s["key"]: s for s in data["scenarios"]}
+    expected = []
+    for key in ("published_null", "published_signal", "published_as_reported", "proposed_null", "proposed_signal"):
+        methods = scenarios[key]["methods"]
+        expected.append([methods[m]["reject"] for m in ("naive_two_stage", "latent_joint", "calibrated_two_stage")])
+    for key in ("published_null", "published_hidden_moderator_small", "published_hidden_moderator",
+                "published_hidden_moderator_large"):
+        sc = scenarios[key]
+        expected.append([sc["methods"]["latent_joint"]["reject"], sc["latent_joint_test_variants"]["p_lrt"],
+                         sc["methods"]["calibrated_two_stage"]["reject"]])
+    for key in ("proposed_null", "proposed_primary_signal"):
+        decision = scenarios[key]["decision"]
+        expected.append([decision[k] for k in ("condition_1_primary_negative_and_significant", "supported",
+                                              "refuted", "neither_supported_nor_refuted")])
+    rows = re.findall(r"<tr><td>.*?</tr>", data["docs"]["results"]["html"])
+    for row, rates in zip(rows, expected, strict=True):
+        assert re.findall(r"[\d.]+%", row) == [f"{r['rate']:.1%}" for r in rates], row

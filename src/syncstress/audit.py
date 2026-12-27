@@ -57,7 +57,7 @@ def audit_published() -> dict:
     worst = max(abs(a - b) for a, b in zip(recomputed, P["simple_slopes"]))
     add(
         "Simple slopes recomputed from Table 2",
-        f"{recomputed} against reported {list(P['simple_slopes'])}",
+        f"We get {recomputed} for low, average and high synchrony. The paper reports {list(P['simple_slopes'])}.",
         "consistent" if worst <= 0.05 else "flag",
         "0.65 + (-7.60) x synchrony level; differences within rounding of the levels",
     )
@@ -65,7 +65,7 @@ def audit_published() -> dict:
     p = 2 * stats.norm.sf(abs(z))
     add(
         "Wald z and p for the interaction",
-        f"z = {z:.2f}, p = {p:.4f} against reported p = {P['p_interaction']}",
+        f"We get z = {z:.2f} and p = {p:.4f}. The paper reports p = {P['p_interaction']}.",
         "consistent" if abs(p - P["p_interaction"]) < 0.001 else "flag",
         "B / SE, two-sided normal",
     )
@@ -81,7 +81,7 @@ def audit_published() -> dict:
     sd_rounding = (float(np.sqrt(0.005)), float(np.sqrt(0.015)))  # a variance printed as 0.01 lies in [0.005, 0.015)
     add(
         "SD of latent synchrony, four readings",
-        "; ".join(f"{v:.3f} from {k}" for k, v in sd_routes.items()),
+        "The four SD estimates are " + ", ".join(f"{v:.3f}" for v in sd_routes.values()) + ".",
         "derived",
         f"The paper prints the variance to two decimals, which alone allows {sd_rounding[0]:.3f} to {sd_rounding[1]:.3f}. "
         "The first reading is used below.",
@@ -92,7 +92,7 @@ def audit_published() -> dict:
     std_se = P["se_interaction"] * scale * sync_sd
     add(
         "Standardized interaction",
-        f"{std['sd_0.09']:.2f} (synchrony SD 0.09) or {std['sd_0.10']:.2f} (SD 0.10); SE about {std_se:.3f}",
+        f"{std['sd_0.09']:.2f} at SD 0.09 or {std['sd_0.10']:.2f} at SD 0.10. The first estimate has an SE of about {std_se:.3f}.",
         "derived",
         "B x SD(EPDS) x SD(synchrony) / SD(CBCL). The SE treats the three SDs as known.",
     )
@@ -100,7 +100,7 @@ def audit_published() -> dict:
     lower = (abs(P["b_interaction"]) - 1.96 * P["se_interaction"]) * scale * sync_sd
     add(
         "Outcome variance the fitted interaction term would generate",
-        f"{share['sd_0.09']:.0%} to {share['sd_0.10']:.0%} of the outcome's variance; {lower**2:.1%} at the end of the 95% interval nearer zero",
+        f"{share['sd_0.09']:.0%} to {share['sd_0.10']:.0%} of the variation in child scores. This drops to {lower**2:.1%} at the end of the 95% confidence interval closest to zero.",
         "flag",
         "Square of the standardized interaction: a model-implied variance component for centred, independent, normal "
         "synchrony and EPDS. It is not an observed incremental R-squared, and the interval end holds the SDs fixed. "
@@ -110,7 +110,7 @@ def audit_published() -> dict:
     std_mother = P["b_interaction_mother_model"] * scale * np.sqrt(P["sync_variance_mother_model"])
     add(
         "The second reported model (mother RSA on infant RSA)",
-        f"standardized interaction about {std_mother:.2f} (B = {P['b_interaction_mother_model']}, SE = {P['se_interaction_mother_model']}, "
+        f"The interaction is about {std_mother:.2f} on the common scale (B = {P['b_interaction_mother_model']}, SE = {P['se_interaction_mother_model']}, "
         f"synchrony variance {P['sync_variance_mother_model']})",
         "derived",
         "Same dyads and same RSA series with the roles swapped, so it is a second view of one dataset, not a replication.",
@@ -119,7 +119,7 @@ def audit_published() -> dict:
     within_infant = P["between_var_infant"] * (1 - P["icc_infant"]) / P["icc_infant"]
     add(
         "Within-person RSA variance, a proxy",
-        f"mother {within_mother:.2f}, infant {within_infant:.2f} (ln ms^2)^2",
+        f"Estimated variance is {within_mother:.2f} for mothers and {within_infant:.2f} for babies on the study’s scale.",
         "derived",
         "between-person variance x (1 - ICC) / ICC. Two approximations: the ICCs come from baseline random-intercept "
         "models, while the between-person variances are read from Table 2, where they are first-epoch intercept variances "
@@ -141,8 +141,8 @@ def audit_published() -> dict:
     rel_low, rel_high = float(min(grid)), float(max(grid))
     add(
         "Reliability of one dyad's synchrony score at 12 epochs: a planning estimate",
-        f"{rel_score:.2f} for the precision-weighted score ({rel_ols:.2f} for a raw per-dyad OLS slope); "
-        f"{rel_low:.2f} to {rel_high:.2f} across the readings and rounding of the synchrony SD and within-person variances 25% either way",
+        f"Reliability is {rel_score:.2f} when we give more weight to precise scores and {rel_ols:.2f} for a raw slope. "
+        f"Changing the assumptions gives a range of {rel_low:.2f} to {rel_high:.2f}.",
         "flag",
         "true slope variance / (true + sampling variance of a 12-epoch slope), with inputs rounded to "
         f"SD(synchrony) {plan[0]}, within-person SD of mother RSA {plan[1]} and residual SD of infant RSA {plan[2]}. "
@@ -153,7 +153,7 @@ def audit_published() -> dict:
     rel_range = (fs_sd / sync_sd) ** 2
     add(
         "A separate rough heuristic: the range of the published factor scores",
-        f"{rel_range:.2f} (factor-score SD about {fs_sd:.3f} against latent SD {sync_sd:.2f})",
+        f"Reliability is about {rel_range:.2f}. The estimated scores have an SD of {fs_sd:.3f}. We assumed an SD of {sync_sd:.2f} for true synchrony.",
         "flag",
         "range / expected range of 166 normal draws gives a factor-score SD, and its squared ratio to the latent SD is a "
         "reliability. Assumes normal scores of equal precision. If the scores also used the outcome, this overstates the "
@@ -174,14 +174,18 @@ def audit_published() -> dict:
     retro = {t: design.retrodesign(t, std_se) for t in (-0.15, -0.25, -0.50)}
     add(
         "Design analysis at the published standard error",
-        "; ".join(f"true {t}: power {r.power:.0%}, exaggeration x{r.exaggeration:.1f}, wrong sign {r.wrong_sign:.1%}" for t, r in retro.items()),
+        " ".join(
+            f"At {t}, power is {r.power:.0%}. Significant results average {r.exaggeration:.1f} times the true size "
+            f"and point the wrong way {r.wrong_sign:.1%} of the time."
+            for t, r in retro.items()
+        ),
         "flag",
         "Gelman and Carlin (2014) for a normally distributed estimate with SE 0.166 standardized. The true effect sizes are assumptions.",
     )
     threshold = stats.norm.ppf(0.975) * std_se
     add(
         "Smallest standardized estimate that reaches p < .05 at the published SE",
-        f"{threshold:.2f}; the published estimate is {abs(std['sd_0.09']):.2f}",
+        f"The cutoff is {threshold:.2f}. The published estimate has a size of {abs(std['sd_0.09']):.2f}.",
         "derived",
         "1.96 x SE",
     )
@@ -189,7 +193,8 @@ def audit_published() -> dict:
     e80 = design.epochs_for_reliability(0.8, *plan)
     add(
         "Epochs needed for a reliable dyad-level score",
-        f"{e50} epochs ({e50 * 15 / 60:.0f} min at 15 s) for 0.5; {e80} epochs ({e80 * 15 / 60:.0f} min) for 0.8",
+        f"For 0.5 reliability, we need {e50} intervals of 15 seconds (about {e50 * 15 / 60:.0f} minutes). "
+        f"For 0.8, we need {e80} intervals (about {e80 * 15 / 60:.0f} minutes).",
         "derived",
         "inverting the reliability calculation with the planning inputs",
     )
@@ -198,7 +203,8 @@ def audit_published() -> dict:
     enrol = lambda n: int(np.ceil(n / (1 - ENROL_LOSS)))  # noqa: E731
     add(
         "Dyads needed for 80% power at a true interaction of -0.15",
-        f"{n12:,} with the outcome ({enrol(n12):,} enrolled) at 12 epochs; {n120:,} with the outcome ({enrol(n120):,} enrolled) at 120 epochs",
+        f"With 12 intervals, we need {n12:,} follow-up scores from {enrol(n12):,} pairs. "
+        f"With 120 intervals, we need {n120:,} scores from {enrol(n120):,} pairs.",
         "derived",
         f"(z_alpha + z_power)^2 x (1 - R^2) / (effect^2 x reliability) for the mean-structure analysis, with R^2 = {OTHER_R2:.2f} "
         f"for the main association; enrolment assumes {ENROL_LOSS:.0%} loss to follow-up",
@@ -216,8 +222,8 @@ def audit_published() -> dict:
     average = float((P["b_sync"] ** 2 + P["b_interaction"] ** 2 * P["epds_sd"] ** 2) * sync_sd**2)
     add(
         "Outcome variance the fitted model attributes to unobserved synchrony, by EPDS level",
-        "; ".join(f"{v:.1f} at {k}" for k, v in var_component.items())
-        + f". Averaged over EPDS: {average:.1f} of a total outcome variance of {P['cbcl_sd']**2:.1f}",
+        ", ".join(f"{v:.1f} at {k}" for k, v in var_component.items())
+        + f". The average is {average:.1f} out of a total variance of {P['cbcl_sd']**2:.1f}.",
         "flag",
         "(B_sync + B_interaction x EPDS)^2 x Var(synchrony), EPDS centred. The pattern is U-shaped with its lowest point "
         f"{abs(lowest_at):.1f} EPDS points {'below' if lowest_at < 0 else 'above'} the mean. A conditional variance above the overall "

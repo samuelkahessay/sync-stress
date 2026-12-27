@@ -1,0 +1,708 @@
+{
+  "claims": {
+    "C-LAN-01": {
+      "statement": "Lan and colleagues measured mothers’ depressive symptoms at 6 months and children’s internalizing problems, such as anxiety and withdrawal, at 24 months. The link was weaker in pairs whose RSA rose and fell together more closely. The unstandardized interaction was B = -7.60 (SE = 2.53, p = .003).",
+      "uncertainty": "Both models used the same families. Predicting infant RSA from the mother’s RSA and then reversing the roles gives two views of one sample. Neither establishes that synchrony protects children."
+    },
+    "C-LAN-02": {
+      "statement": "Researchers divided 3 minutes of free play into 15-second intervals called epochs. They used up to twelve RSA readings per person to estimate how closely each pair’s signals moved together.",
+      "uncertainty": "For 41 of 166 pairs, some RSA readings were missing. Depending on the interval, 0.6% to 7.2% of readings were missing. Some pairs therefore contributed fewer than twelve intervals."
+    },
+    "C-LAN-03": {
+      "statement": "Of the 166 mother-infant pairs who joined the study, 115 returned when the children were 24 months old.",
+      "uncertainty": "Table 1 lists mothers’ symptom scores at 6 months for 149 of the 166 pairs. The paper does not say how many also had a child score. The authors used full-information maximum likelihood to make use of incomplete records."
+    },
+    "C-LAN-04": {
+      "statement": "The analysis depends on whether synchrony slopes differ across pairs. In the model with main effects only, the authors called the evidence for these differences marginal (p = .09). The differences reached statistical significance in the model with the interaction (p = .03).",
+      "uncertainty": "This test asks whether pairs differ. It cannot tell us how precisely the study measured any one pair’s slope."
+    },
+    "C-LAN-05": {
+      "statement": "The model gave individual pairs synchrony scores from -0.07 to 0.16. That range is narrower than expected from the model’s underlying distribution of synchrony (mean 0.04, SD about 0.09).",
+      "uncertainty": "The authors attribute the gap to shrinkage. When a pair provides little information, the model pulls its estimated score toward the group average."
+    },
+    "C-LAN-06": {
+      "statement": "A person’s RSA can change from one moment to the next. These changes within each person accounted for about 42% of the variation in infant RSA and 43% of the variation in mothers’ RSA.",
+      "uncertainty": ""
+    },
+    "C-LAN-07": {
+      "statement": "Mothers rated their own depressive symptoms and then rated their children’s internalizing problems 18 months later. The paper describes no independent ratings or check of mothers’ symptoms at 24 months.",
+      "uncertainty": "The methods section does not mention a 24-month symptom score for mothers. We inferred that the study lacked this measure."
+    },
+    "C-LAN-08": {
+      "statement": "Mothers who reported more depressive symptoms at 6 months tended to report slightly more internalizing problems in their children at 24 months. The correlation was small (r = .18).",
+      "uncertainty": ""
+    },
+    "C-LAN-09": {
+      "statement": "At the same visit, researchers found no statistically significant link between synchrony and either mothers’ symptoms or observers’ ratings of infants’ negative emotions.",
+      "uncertainty": "With a noisy score, even a real link can be hard to detect. Synchrony could still reflect either factor. We could not retrieve Table S3 to check the size of the links."
+    },
+    "C-LAN-10": {
+      "statement": "Lan and colleagues point out that earlier studies found the opposite pattern. In those studies, risk factors were more strongly linked to problems when synchrony was high.",
+      "uncertainty": ""
+    },
+    "C-LAN-11": {
+      "statement": "The authors say the link could run in reverse. Symptoms in the child or mother might lead to weaker synchrony.",
+      "uncertainty": ""
+    },
+    "C-LAN-12": {
+      "statement": "To explain why they used 15-second intervals, the authors cite a study of infants and young children.",
+      "uncertainty": ""
+    },
+    "C-AUD-01": {
+      "statement": "We put all three measures on the same scale using standard deviations (SDs). The published interaction then comes to about -0.50. For each SD higher in synchrony, the slope linking mothers’ symptoms to child scores drops by half an SD of child scores per SD of symptoms. The simple correlation between maternal and child scores is .18.",
+      "uncertainty": "The paper rounds the inputs. Four ways of reading the synchrony SD give 0.090 to 0.100. Using the table’s variance of 0.01 gives an interaction of -0.55. The interaction and correlation measure different things. Compare them only to get a sense of scale.",
+      "basis": "We put the interaction on a common scale. Multiply the original estimate (−7.60) by the spread of mothers’ symptom scores (4.48) and of synchrony (0.09). Divide by the spread of child scores (6.14). The spreads are standard deviations. We used Table 1 and the low, average and high synchrony values (−0.05, 0.04, 0.13)."
+    },
+    "C-AUD-02": {
+      "statement": "The fitted interaction alone would account for 25% to 31% of the variation in children’s internalizing scores at 24 months, depending on which published synchrony variance we use. At the end of the 95% interval for B closest to zero, that estimate falls to 3%.",
+      "uncertainty": "This calculation does not measure how much the observed R² improved. We assumed synchrony and maternal scores were independent. Holding all three SDs fixed understates uncertainty at the interval endpoint. The paper omits the remaining outcome variance, so we cannot check the result against the model’s R².",
+      "basis": "Squaring the interaction on the common scale gives this share of the variation. We assumed that symptom scores and synchrony are independent, that each follows a bell-shaped distribution and that each has an average of zero after we subtract its mean."
+    },
+    "C-AUD-03": {
+      "statement": "We estimate a reliability of about 0.11 for one pair’s synchrony score, with a planning range of 0.05 to 0.28. At 0.11, sampling noise would explain roughly nine tenths of the differences in scores across pairs measured over 12 intervals.",
+      "uncertainty": "We estimated reliability for planning. The paper gives no reliability value or unique way to calculate one. We used baseline models for the correlations and first-interval intercepts from Table 2 for the variation across people. For infants we used the total variation within each infant. We assumed independent intervals and constant error variance. Even an estimate from the original data would depend on the model and have sampling uncertainty.",
+      "basis": "We compared the noise in a short recording with the differences between pairs. Four readings of the paper give slightly different estimates of the spread of synchrony. We allowed for rounding and varied our estimates of each person’s RSA variance by 25% either way. Simulations checked the calculation. A separate estimate based on the range of the paper’s scores gave 0.23."
+    },
+    "C-AUD-04": {
+      "statement": "Suppose the true standardized interaction were -0.15. With the published standard error, about 15% of studies would detect it. Significant estimates would average about 2.7 times its true size. To reach p < .05, an estimate would need a magnitude of at least 0.33, more than twice the assumed size.",
+      "uncertainty": "We chose -0.15 for this example and assumed normally distributed estimates with a known standard error. In practice the standard error varies across samples, so 0.33 is approximate. This exercise cannot tell us whether the published magnitude of 0.50 is too large.",
+      "basis": "We used Gelman and Carlin’s method with the published standard error converted to a common scale (0.166). We compared the answer with simulations of the published study design."
+    },
+    "C-AUD-05": {
+      "statement": "Our checks of the published numbers agreed with the paper. We obtained slopes of 1.03, 0.35 and -0.34 at the three synchrony levels. The paper reports 1.07, 0.35 and -0.37. Dividing B by its standard error also reproduced the reported p-value. We did not check the rest of the table this way.",
+      "uncertainty": "Rounding the synchrony levels can account for the small differences in slopes.",
+      "basis": "We repeated both calculations using the numbers in Table 2 of the paper."
+    },
+    "C-AUD-06": {
+      "statement": "We simulated studies in which synchrony made no difference to the symptom link. Our version of the published model gave false positives about 5% of the time or less with the robust Wald test. This held even when scores summed across items clustered toward one end of the scale. We had suspected that skew alone would create a false interaction. These simulations did not support that idea.",
+      "uncertainty": "We followed the published equations without using Mplus or comparing our results with its output. This finding applies to the robust Wald test of the unstandardized coefficient. Other tests of the same model behaved differently.",
+      "basis": "We compared simulations with no buffering in two settings. In one, the child score follows a straight-line relationship. In the other, shared family risks affect both scores and the child scores cluster toward one end."
+    },
+    "C-AUD-07": {
+      "statement": "The published model predicts a U-shaped pattern in how widely child scores vary as mothers’ symptom scores change. The variance it assigns to underlying synchrony is 0.2 at the average EPDS score, 6.9 one SD below it, 12.2 one SD above it and 43.0 two SDs above it. Across EPDS scores, it averages 9.6 out of a total variance of 37.7.",
+      "uncertainty": "A single group can have more variation than the full sample. The limit applies to the average across groups. This prediction assumes normally distributed synchrony independent of EPDS. Other factors could produce the same curve. The paper gives no residual variances by EPDS level. With only 115 outcomes, a check against the data would be imprecise.",
+      "basis": "We subtracted the average symptom score from each mother’s score. We multiplied the difference by −7.60 and added −4.79. Squaring that result and multiplying by the estimated variance of synchrony gives the height of the curve. We used standard deviations of 4.48 for symptom scores, 0.09 for synchrony and 6.14 for child scores."
+    },
+    "C-AUD-08": {
+      "statement": "In simulations based on the published design, a hidden factor changed the symptom link. Synchrony had no effect. We set the size of the hidden interaction to 0.15, 0.30 and 0.50. The model that estimated underlying synchrony gave false positives in 6.7%, 9.6% and 14.2% of studies, above the intended 5%. A second method modelled the average child score using estimated synchrony. Its false positive rates were 2.2%, 1.8% and 2.8%. It tends to overestimate the standard error with twelve intervals.",
+      "uncertainty": "We used one way of generating data and our own version of the published model. The strength of any real hidden factor is unknown. At the weakest setting, the excess above 5% is only a few simulation standard errors. We used the robust Wald test on the raw coefficient. The likelihood-ratio test on the same fit reacted more strongly.",
+      "basis": "We simulated 600, 1,000 and 600 studies with 166 pairs and 12 intervals each. The hidden factor was independent of synchrony and the RSA recordings. We counted studies with no estimate as having no detection."
+    },
+    "C-AUD-09": {
+      "statement": "In this type of model, the likelihood can grow indefinitely as unexplained variation in child scores approaches zero. We set the minimum at 1% of the outcome variance. In 68 of 360 simulated studies, the best fit reached that limit or tied with a fit at the limit. The model could use hidden synchrony to absorb leftover variation. In 35 studies a single starting point fell more than 0.05 log-likelihood units behind a search from 32 starting points. Our usual search from multiple points fell short in 1. In 270 studies both the single start and our usual search gave estimates. They disagreed on the sign in 6 and on statistical significance in 1.",
+      "uncertainty": "These counts depend on our software, search method, variance limit and rule for rejecting an unreliable answer. In 120 studies, changing the limit from 0.1% to 5% left every classification unchanged. Even a wide search can miss the best fit. The true number of missed fits could be higher. We had no access to the authors’ software and cannot judge its settings, searches or warnings.",
+      "basis": "We simulated 120 studies in each of three settings with 166 pairs and 12 time windows, using random seed 8000. Imagine one family has a unique symptom score. The model can fit that family perfectly while treating almost none of the variation in child scores as unexplained. Its fit can then keep improving without a limit. A reviewer constructed a working example. When synchrony is hard to measure, very different estimates can fit almost equally well."
+    },
+    "C-SYN-01": {
+      "statement": "A separate study of different families found a similar pattern. When mother and infant RSA tracked each other more closely during play at 24 weeks, mothers’ symptoms after birth were less strongly linked to children’s internalizing problems at 36 months.",
+      "uncertainty": "Mothers rated their children. The study tested several outcomes and measured synchrony in two settings."
+    },
+    "C-SYN-02": {
+      "statement": "Even while mothers and infants sat without interacting, their RSA sometimes moved together. The author linked greater synchrony at rest to a stronger association between mothers’ early symptoms and three later outcomes. These were mothers’ symptoms at 12 and 36 months and children’s outward behaviour problems at 36 months.",
+      "uncertainty": "For internalizing problems at 36 months, greater synchrony at rest went with fewer problems only when mothers’ symptoms were average or low. The author calls this vantage sensitivity and suggests that the setting matters. We see another possibility. A feature of one person’s physiology might explain the pattern without any coordination between partners."
+    },
+    "C-SYN-03": {
+      "statement": "In a study of preteens and their mothers discussing a conflict, the pattern reversed. When their RSA moved in the same direction, the link between mothers’ depressive symptoms and children’s symptoms was stronger.",
+      "uncertainty": ""
+    },
+    "C-SYN-04": {
+      "statement": "Among young people from families with limited resources, stronger synchrony went with a stronger link in both directions. Positive parenting was linked to fewer behaviour problems and negative parenting to more. This pattern suggests greater sensitivity to parenting.",
+      "uncertainty": ""
+    },
+    "C-SYN-05": {
+      "statement": "At 3 months, the link between higher maternal anxiety and lower infant RSA was stronger in pairs with higher synchrony.",
+      "uncertainty": "This study looked at anxiety in mothers and a body signal in infants. It cannot directly answer the question about depression and child behaviour."
+    },
+    "C-SYN-06": {
+      "statement": "Researchers recorded mothers and their 12-month-olds at home for a day. The partners’ body signals tracked each other more closely in pairs where the mother was more anxious.",
+      "uncertainty": ""
+    },
+    "C-SYN-07": {
+      "statement": "Across studies, a child’s RSA tended to rise when the mother’s rose and fall when hers fell. This average link within pairs was modest.",
+      "uncertainty": "The review estimated average synchrony. It did not test whether synchrony changes the strength of a link between symptoms."
+    },
+    "C-SYN-08": {
+      "statement": "A systematic review found that what synchrony means for a child’s development may depend on which risks the family faces.",
+      "uncertainty": ""
+    },
+    "C-SYN-09": {
+      "statement": "A 2026 review of infant studies found no single rule for interpreting synchrony. It can go along with resilience or signal that both partners are struggling to regulate their responses.",
+      "uncertainty": ""
+    },
+    "C-SYN-10": {
+      "statement": "When mothers resumed interacting after keeping a still face, their RSA and their 5-month-olds’ RSA tended to move in opposite directions. Mothers’ depression and anxiety scores did not predict this pattern.",
+      "uncertainty": ""
+    },
+    "C-SYN-11": {
+      "statement": "Some preschoolers tend to hold back in unfamiliar situations. Among these children, when caregivers offered little nurturing care, teachers reported fewer internalizing problems in pairs whose RSA changed in similar ways.",
+      "uncertainty": "This study examined low nurturance. Caregivers watched the children without interacting with them."
+    },
+    "C-SYN-12": {
+      "statement": "In a study of preschoolers, mothers’ depressive symptoms were linked to each person’s own RSA. Researchers found no link to how closely the two signals tracked each other.",
+      "uncertainty": ""
+    },
+    "C-SYN-13": {
+      "statement": "Researchers at Peking University recorded RSA from 204 mothers and their infants during a still-face task. The babies were about 6 months old.",
+      "uncertainty": "We do not know if these families also took part in Lan’s 2024 study. If they did, researchers may already have recordings to compare play with a stressful task."
+    },
+    "C-SYN-14": {
+      "statement": "Somers used RSAseconds to track RSA every second during five minutes of each task. Lan’s team used up to twelve 15-second intervals per person.",
+      "uncertainty": "Extra readings may add little independent information. Overlapping time windows made neighbouring readings very similar. Somers analysed changes between consecutive readings, then used several plausible synchrony estimates per pair to predict outcomes. The paper gives neither the effective number of independent observations nor the reliability of each pair’s slope."
+    },
+    "C-SYN-15": {
+      "statement": "Somers had RSA recordings from both partners during play for 129 pairs. Lan’s study enrolled 166 pairs.",
+      "uncertainty": "The counts refer to different stages of the studies. Somers planned for some data to be missing. We did not verify how many pairs contributed to the analysis at 36 months."
+    },
+    "C-SYN-16": {
+      "statement": "In the second study, the interaction between mothers’ symptoms and synchrony during play had the same negative sign as in Lan’s study. For internalizing problems at 36 months, B = -3.04 (SE = 1.16, p = .009).",
+      "uncertainty": "Mothers rated their children. The author tested interactions for five outcomes in each of two settings. A second analysis used plausible values for each pair’s synchrony slope to estimate the interaction."
+    },
+    "C-SYN-17": {
+      "statement": "For the same families and the same child outcome, the sign flipped when the author used RSA recorded while partners sat without interacting. The interaction was positive (B = +1.69, SE = 0.47, p = .001).",
+      "uncertainty": "We see this as the closest available comparison to pairing recordings from people who never interacted. The author did not describe it as a control."
+    },
+    "C-SYN-18": {
+      "statement": "In the second study, mothers with more symptoms of depression after birth tended to show slightly stronger RSA synchrony with their infants during play.",
+      "uncertainty": "This small link appeared in one sample. Lan’s team detected no significant link (C-LAN-09). That matters when we shuffle recordings across families for a comparison. The shuffle gives an exact test only if the pair’s physiology is unrelated to the family’s symptoms."
+    },
+    "C-MEA-01": {
+      "statement": "Researchers rarely checked how reliably they could estimate a separate slope for each person. When they did check, reliability was low.",
+      "uncertainty": "The slopes tracked how people reacted to stress in daily diaries. The study did not measure physiological synchrony."
+    },
+    "C-MEA-02": {
+      "statement": "A model can estimate a separate slope for each group by drawing on information from all groups. Using these empirical Bayes estimates to predict group outcomes can bias results because the slopes are often unreliable. The authors proposed a two-step correction.",
+      "uncertainty": "This work predates the correction we use. We read only the abstract, so we cannot say the methods are equivalent."
+    },
+    "C-MEA-03": {
+      "statement": "In simulations, estimating the hidden slopes and the outcomes together, as Lan’s team did, generally gave accurate coefficients on average. A two-step method tended to pull them toward zero. The joint method also gave larger standard errors, which can make real effects harder to detect.",
+      "uncertainty": "The loss of statistical power depends on the study design. The abstract describes it as a possibility."
+    },
+    "C-MEA-04": {
+      "statement": "Some methods detect synchrony even between people who never met. Pairing recordings from different people gives a comparison for how much synchrony to expect by chance.",
+      "uncertainty": "The researchers studied movement synchrony. Applying the idea to RSA takes another step."
+    },
+    "C-MEA-05": {
+      "statement": "The study Lan’s team cited to justify short recording intervals supports using them with young infants.",
+      "uncertainty": "It does not establish how short a interval can be for adults."
+    },
+    "C-MEA-06": {
+      "statement": "Lewis and colleagues calculated RSA with the Porges-Bohrer method in 30-second intervals. Lan’s team used 15-second intervals.",
+      "uncertainty": "Lewis and colleagues give 30 seconds as an example. They do not show it is required. We found no study validating 15-second Porges intervals in adults. That gap leaves their accuracy open."
+    },
+    "C-MEA-07": {
+      "statement": "Even brief physical activity can change RSA readings substantially. This can bias comparisons of vagal tone, a measure of how the vagus nerve helps regulate heart rate.",
+      "uncertainty": "This review covered RSA measurement in general. We propose a possible implication for mothers and infants moving together in C-MEA-09. The review did not test it."
+    },
+    "C-MEA-08": {
+      "statement": "In a lab experiment, adults breathed differently when reading aloud. Their heart rate also varied more with each breath, meaning their RSA amplitude was larger.",
+      "uncertainty": "The adults were reading aloud. Whether a mother talking to her baby during play shows the same breathing-related change in RSA is our question in C-MEA-09."
+    },
+    "C-MEA-09": {
+      "statement": "Imagine a mother and infant moving or making sounds at the same time. Their RSA readings might line up even if neither person helps regulate the other’s body signals. Neither cited study tested this in mother-infant pairs.",
+      "uncertainty": "We do not know how much this could affect 15-second readings during play. Researchers would need to record breathing and movement to estimate it.",
+      "basis": "We combined two findings and asked how they might apply to free play. Activity changes measured RSA (C-MEA-07). Speaking changes breathing and the size of RSA fluctuations (C-MEA-08)."
+    },
+    "C-INT-01": {
+      "statement": "Suppose a third factor could distort an interaction between maternal symptoms and synchrony. Adjusting for its average association with child scores is only the first step. The model should also include its interactions with symptoms and with synchrony.",
+      "uncertainty": "This advice comes from research on genes and environment. A hidden synchrony slope makes the second product hard to observe directly. We applied the advice partly. We included each person’s RSA level and its product with maternal symptoms, but left out products with synchrony."
+    },
+    "C-INT-02": {
+      "statement": "A curved relationship can look like an interaction. If a model assumes a straight line, it may wrongly attribute the curve to a second predictor that is correlated with the first.",
+      "uncertainty": ""
+    },
+    "C-INT-03": {
+      "statement": "Changing how we score an outcome can make an interaction appear or disappear. This is especially likely when many scores pile up at the lowest or highest possible value.",
+      "uncertainty": ""
+    },
+    "C-INT-04": {
+      "statement": "It can take much more data to detect an interaction in an observational study than in a well-designed experiment.",
+      "uncertainty": ""
+    },
+    "C-INT-05": {
+      "statement": "In the tests reviewed, the strength of a relationship typically differed very little from one group to another.",
+      "uncertainty": "The review covered moderators that divide people into categories in applied psychology."
+    },
+    "C-INT-06": {
+      "statement": "In small studies with noisy measurements, even a statistically significant estimate can point in the wrong direction (Type S error). It can also exaggerate the size of the effect (Type M error).",
+      "uncertainty": ""
+    },
+    "C-INT-07": {
+      "statement": "In a large reanalysis, children’s temperament helped predict how strongly early caregiving sensitivity was linked to later outcomes. This pattern held across outcomes except mothers’ reports of children’s mental health problems.",
+      "uncertainty": ""
+    },
+    "C-INT-08": {
+      "statement": "Simulations showed that checking where a slope becomes statistically significant often misidentified the shape of an interaction. A more accurate method needed at least 250 participants for a large interaction and 500 for a moderate one.",
+      "uncertainty": ""
+    },
+    "C-CON-01": {
+      "statement": "The link between a parent’s depression and a child’s problems looked stronger when the same parent rated both than when researchers used reports from others.",
+      "uncertainty": ""
+    },
+    "C-CON-02": {
+      "statement": "Researchers disagree about whether depression biases mothers’ ratings of their children. An early review found that none of the studies claiming this had met the criteria needed to show bias.",
+      "uncertainty": ""
+    },
+    "C-CON-03": {
+      "statement": "The questions mothers answered about their children’s temperament grouped together in much the same way across levels of maternal depressive symptoms.",
+      "uncertainty": ""
+    },
+    "C-CON-04": {
+      "statement": "Researchers compared 17,830 siblings in 11,599 families. Only mothers’ depression at the time of the child assessment remained significantly linked to internalizing problems. Earlier depression did not reach statistical significance.",
+      "uncertainty": "Mothers rated their children at the same time their own symptoms were measured. The comparison cannot rule out a link with earlier symptoms."
+    },
+    "C-CON-05": {
+      "statement": "A study of extended families found that shared genes explained most of the link between mothers’ depressive symptoms during pregnancy and children’s internalizing problems.",
+      "uncertainty": ""
+    },
+    "C-CON-06": {
+      "statement": "Mothers’ and children’s symptoms were linked even in pairs who were genetically unrelated. This supports a possible role for the environment, though it cannot tell us what caused the link.",
+      "uncertainty": ""
+    },
+    "C-CON-07": {
+      "statement": "Severe depression present at both 2 and 8 months after birth often persists for years. A score at 6 months may therefore reflect both long-term exposure and how the mother feels when she later rates her child.",
+      "uncertainty": ""
+    },
+    "C-CAU-01": {
+      "statement": "Does the link between maternal depression and child outcomes differ across levels of synchrony? That is a question about effect modification. Would changing synchrony change the effect of depression? That asks about causal interaction and requires additional assumptions.",
+      "uncertainty": ""
+    },
+    "C-CAU-02": {
+      "statement": "A negative control tests a link we expect to be absent. If one appears, it can alert us to a shared cause or another source of error in an observational study.",
+      "uncertainty": ""
+    },
+    "C-CAU-03": {
+      "statement": "Researchers can compare results from different approaches, a strategy called triangulation. Agreement is especially persuasive when the main biases would pull the results in opposite directions.",
+      "uncertainty": ""
+    },
+    "C-NEU-01": {
+      "statement": "In the Lebel lab’s study, mothers’ depressive symptoms after birth were linked to the thickness of the brain’s outer layer and how easily water moved through white matter in preschoolers. These links remained after accounting for symptoms during pregnancy.",
+      "uncertainty": "The study included 52 mother-child pairs and did not assess behaviour as an outcome."
+    },
+    "C-NEU-02": {
+      "statement": "The Lebel lab linked mothers’ depressive symptoms during pregnancy to structural connections between the amygdala and frontal regions of children’s brains. In boys, these connections helped explain the link to outward behaviour problems in a statistical model. This does not prove a causal pathway.",
+      "uncertainty": "The study included 54 pairs. It examined symptoms before birth and externalizing behaviour. The mediation finding applied only to boys."
+    },
+    "C-NEU-03": {
+      "statement": "The Pregnancy During the Pandemic study scanned 75 infants at about 3 months. Researchers asked whether social support might weaken the link between distress during pregnancy and infant brain measures.",
+      "uncertainty": "This study comes closest to the kind of interaction we want to test with brain scans. The full paper reports 58 diffusion scans and 41 resting-state functional MRI scans in the analyses."
+    },
+    "C-NEU-04": {
+      "statement": "At age 2, researchers in the same pandemic cohort found no link between how brain networks worked together and mothers’ distress during pregnancy or after birth.",
+      "uncertainty": "Researchers could use 62 scans. They looked at whole networks and did not test the specific connection between the amygdala and the prefrontal cortex."
+    },
+    "C-NEU-05": {
+      "statement": "In one birth cohort, poorer maternal mental health after birth was linked to a more negative correlation between activity in the child’s amygdala and frontal brain regions.",
+      "uncertainty": "Researchers scanned 89 children at age 6. They combined mothers’ anxiety and depression scores into one measure."
+    },
+    "C-NEU-06": {
+      "statement": "When researchers repeated measurements within one infant brain scan session, estimates of the connection between two specific brain regions were often inconsistent.",
+      "uncertainty": "This result tells us little about reliability across different sessions or days."
+    },
+    "C-NEU-07": {
+      "statement": "Large studies found smaller links between brain measures and behaviour than earlier small studies suggested. Studies with typical sample sizes often miss these links and can overestimate the ones they detect.",
+      "uncertainty": "Researchers searched across the brain in older children and adults. Their findings may differ from a test of one circuit chosen in advance in infants."
+    },
+    "C-NEU-08": {
+      "statement": "One study found no statistically significant link between the size of the amygdala at birth and resting RSA in preschool.",
+      "uncertainty": "The study measured each of 73 children’s own RSA. It did not assess synchrony. A study this small could miss a real link."
+    },
+    "C-NEU-09": {
+      "statement": "The same mother-child pairs showed two distinct kinds of synchrony. A measure of how closely their body signals matched captured something different from a measure of how closely their brain activity matched.",
+      "uncertainty": ""
+    },
+    "C-NEU-10": {
+      "statement": "The published plan for the Pregnancy During the Pandemic study lists online surveys at 3, 6 and 12 months after birth.",
+      "uncertainty": "Other papers describe later follow-ups and smaller studies within the cohort."
+    },
+    "C-NEU-11": {
+      "statement": "Our search found no study linking mother-infant RSA or other heart synchrony to MRI scans of infants or children. We also found none testing whether synchrony changes the strength of the link between maternal depression and children’s brain measures.",
+      "uncertainty": "The search may have missed relevant work. This gap is provisional.",
+      "basis": "On 2026-12-19, a project research agent ran six searches across PubMed and Europe PMC and two web searches. It screened the first 15 titles per Europe PMC search. The search excluded grey literature such as unpublished reports."
+    },
+    "C-NEU-12": {
+      "statement": "The public materials we checked for the Pregnancy During the Pandemic study did not mention ECG recordings, RSA, heart rate variability or systematic ratings of mother-infant interactions.",
+      "uncertainty": "Public descriptions may omit measures. Only the research team can confirm which data it holds.",
+      "basis": "On 2026-12-19, we searched the full study plan, two full imaging papers, the study website and the lab’s page on ongoing studies for these terms."
+    },
+    "C-CTX-03": {
+      "statement": "The lab lists Pregnancy During the COVID-19 Pandemic as an ongoing study on its public website.",
+      "uncertainty": ""
+    },
+    "C-NOV-01": {
+      "statement": "We found no published estimate of how reliably researchers can measure one pair’s RSA synchrony, how stable it is when tested again or how well it carries across tasks.",
+      "uncertainty": "We could have missed relevant work in dissertations, preprints or supplementary materials. The search excluded all three.",
+      "basis": "On 2026-12-19, a project research agent ran three PubMed searches and one extended web search. PubMed returned 27, 14 and 27 results. None addressed this question. The reading guide on prior research links to the search terms."
+    },
+    "C-NOV-02": {
+      "statement": "We found no simulations or power calculations for studies that use a separate physiological synchrony slope for each pair to test whether a link varies with synchrony.",
+      "uncertainty": "This search could have missed relevant work. It excluded dissertations, preprints and supplementary materials.",
+      "basis": "Two PubMed searches on 2026-12-19 returned 29 and 0 results. Liu and Rhemtulla (2022) and Lai and Liu (2026) came closest with work on more general methods."
+    },
+    "C-NOV-03": {
+      "statement": "We found studies that paired recordings from different families to check whether average synchrony exceeded chance. We found none using these artificial pairs to check whether a statistical interaction with synchrony might also appear by chance.",
+      "uncertainty": "The search excluded dissertations, preprints and supplementary materials. Other examples may exist.",
+      "basis": "Two PubMed searches on 2026-12-19 returned 38 and 2 results."
+    },
+    "C-NOV-04": {
+      "statement": "We found no study that tested the same pairs in both a calm task and a stressful task to see whether synchrony changed the link between a risk factor and a child outcome in each setting.",
+      "uncertainty": "The search excluded dissertations, preprints and supplementary materials. A study using this design may still exist.",
+      "basis": "One PubMed search on 2026-12-19 returned 1 result with a different design. Somers (2025) compared play with rest. Neither task introduced a stressor."
+    }
+  },
+  "sources": {
+    "lan2024": {
+      "design": "Researchers observed families at two ages. At 6 months, they measured mothers’ symptoms, how closely the pair’s RSA changed together and how often the baby showed distress. At 24 months, mothers rated their children’s emotional difficulties. The researchers used a model that accounts for repeated readings from each pair.",
+      "sample": "The study recruited 166 mother-infant pairs from a rural Chinese community with low to middle socioeconomic status. Researchers had child scores at 24 months for 115 pairs.",
+      "limitations": "The authors noted that they studied a community sample, included only mothers as caregivers and used one low-stress task. They measured only the parasympathetic branch of the nervous system and did not adjust for earlier internalizing problems. We also noted that mothers rated both sets of symptoms. The paper gives no maternal symptom measure at 24 months, no estimate of slope reliability and no comparison with artificially paired recordings."
+    },
+    "somers2025": {
+      "design": "The study followed families over time and planned for some missing data. At 24 weeks, researchers measured RSA during 5 minutes of play and 5 minutes of rest without interaction. A multilevel structural equation model estimated a slope for each pair. A second structural equation model used plausible slope values to test interactions for outcomes at 12 and 36 months.",
+      "sample": "During pregnancy, 322 mothers of Mexican origin with low incomes enrolled. Researchers had RSA for both partners in 129 pairs during play and 182 at rest.",
+      "limitations": "Mothers rated their own symptoms and their children’s problems. The study tested several outcomes in two settings. RSA readings just one second apart were highly similar, and the study did not measure breathing."
+    },
+    "west2020": {
+      "design": "At one visit, mothers rated their depression on the BDI-II questionnaire and reported their children’s symptoms. Researchers used a multilevel model to measure RSA synchrony while the pairs discussed a conflict.",
+      "sample": "The study included 97 mothers and their children aged 9 to 12 from families experiencing poverty.",
+      "limitations": "A single visit cannot establish which symptoms came first. Mothers rated both sets of symptoms. We read only the abstract and could not verify how long the task or recording intervals lasted."
+    },
+    "oshri2023": {
+      "design": "Researchers followed families at two time points. They tested whether the link between observed parenting and young people’s behaviour problems varied with RSA synchrony during a conflict task.",
+      "sample": "The 101 families had low socioeconomic status. The children’s average age was 10.28 years.",
+      "limitations": "The families came from the same broader sample as West (2020). We read only the abstract and could not check the task and recording interval details."
+    },
+    "aitken2026": {
+      "design": "Infants rested on their mothers’ laps during about 200 seconds of brain recording (EEG). Researchers moved a 15-second window along the heart recordings to estimate RSA. They correlated simultaneous readings (lag 0) and compared average synchrony with 1,000 pairings across families.",
+      "sample": "Researchers had usable heart recordings (ECG) for 84 pairs at 3 months and 36 at 9 months.",
+      "limitations": "The study linked mothers’ current anxiety to infant RSA and brain activity. It did not assess behaviour. Researchers used artificial pairs to check average synchrony only. They did not use them to check the interaction."
+    },
+    "smith2022": {
+      "design": "Wearable sensors recorded heart activity (ECG) and movement (actigraphy) at home for a day. Researchers compared partners’ arousal in matching 60-second intervals. They grouped families by mothers’ GAD-7 anxiety scores.",
+      "sample": "The study had body signals from both partners for 74 pairs. Infants were about 12 months old.",
+      "limitations": "The analysis combined several signals into an arousal score instead of measuring RSA alone. It split anxiety scores at the median and included no child outcome."
+    },
+    "miller2023": {
+      "design": "Researchers combined studies using a random-effects meta-analysis. They asked how much a child’s RSA tended to change with the mother’s RSA within each pair, allowing the link to vary across studies.",
+      "sample": "The preprint lists 12 studies, 14 samples and 1,201 children aged 0.4 to 17 years.",
+      "limitations": "We read the published abstract and a preprint. The combined estimate (b = .031) and the weak support for differences by risk come from the preprint and may differ in print. The review asked whether average synchrony varied by risk. It did not ask whether synchrony changed a risk-outcome link."
+    },
+    "depasquale2020": {
+      "design": "Researchers systematically reviewed studies of how partners’ body signals change together.",
+      "sample": "The review covered 69 studies of the autonomic nervous system, the hormonal stress system (HPA axis) and the central nervous system.",
+      "limitations": "The authors summarized findings in words. We had only the abstract to check their conclusions."
+    },
+    "lavezzo2026": {
+      "design": "Researchers systematically reviewed evidence on synchrony in infancy.",
+      "sample": "Of 42 infant studies, 27 measured body signals outside the central nervous system.",
+      "limitations": "We checked the abstract only, so our account is limited to what it reports."
+    },
+    "ostlund2017": {
+      "design": "When infants were 5 months old, mothers briefly kept a still face and then resumed interacting. Researchers used a multilevel model to track how each pair’s RSA changed together in 5-second intervals during the 60-second reunion.",
+      "sample": "The sample included 95 pairs at elevated risk.",
+      "limitations": "The model used only the reunion, giving each pair twelve 5-second intervals."
+    },
+    "abney2021": {
+      "design": "In the face-to-face still-face task, researchers tracked RSA continuously during 2 minutes of social play. They correlated each pair’s simultaneous readings (lag 0) and split the results into two groups. They also tested shuffled data and recordings paired across families.",
+      "sample": "Researchers classified 114 pairs with infants aged 4 to 6 months.",
+      "limitations": "We took the methods from the preprint. We could check only the abstract of the published article."
+    },
+    "shakiba2025": {
+      "design": "Caregivers watched children complete socially challenging tasks. Researchers used 42 readings in 15-second intervals to estimate a separate RSA slope for each pair in a multilevel model. Teachers and parents provided ratings.",
+      "sample": "The study included 107 children aged 3.5 to 5 years who showed behavioural inhibition, along with their caregivers.",
+      "limitations": "Researchers selected children for this trait. Caregivers watched without taking part in the tasks."
+    },
+    "lunkenheimer2018": {
+      "design": "Researchers recorded RSA in 30-second intervals during three tasks lasting 18 minutes in total. Their multilevel models related each person’s readings to earlier readings from both partners.",
+      "sample": "The 47 mothers took part with children around 3.5 years old.",
+      "limitations": "The sample was small. The authors noted that analysing each setting separately left few observations per pair."
+    },
+    "lan2022": {
+      "design": "When babies were about 6 months old, researchers recorded both partners’ RSA during a face-to-face task in which mothers briefly kept a still face.",
+      "sample": "The study involved 204 mothers and their infants.",
+      "limitations": "Researchers analysed each person’s RSA separately. Neither this abstract nor the Lan 2024 abstract says whether any families took part in both studies."
+    },
+    "neubauer2020": {
+      "design": "The authors tested a method with simulations and applied it to daily diaries collected in several rounds.",
+      "sample": "Participants kept daily diaries about their reactions to stress.",
+      "limitations": "The study addressed personal responses to stress. Extending the method to synchrony between two people would require further testing."
+    },
+    "lai2026": {
+      "design": "The authors used simulations to test how researchers can use estimated slopes to predict outcomes.",
+      "sample": "The authors generated data for the simulations.",
+      "limitations": "We checked the abstract only and could not compare the full method with ours."
+    },
+    "liu2022": {
+      "design": "The authors compared two ways of estimating slopes. One estimated empirical Bayes slopes before using them in a second analysis. The other estimated hidden slopes within a multilevel structural equation model. They used simulations and a worked example with real data.",
+      "sample": "The method comparison used simulated data.",
+      "limitations": "The authors used the slopes to predict outcomes directly. They did not test whether the slopes changed the strength of a relationship across groups."
+    },
+    "moulder2018": {
+      "design": "The paper explains how to build comparisons for synchrony by rearranging recordings.",
+      "sample": "The data tracked how two people moved over time while interacting.",
+      "limitations": "The authors studied nonverbal movement. We would need to test how well the same approach works for RSA."
+    },
+    "barhaim2000": {
+      "design": "Researchers followed children over time and assessed them at 4, 9, 14, 24 and 48 months.",
+      "sample": "The participants were infants and young children.",
+      "limitations": "The paper gives no guidance on recording interval length for adults."
+    },
+    "lewis2012": {
+      "design": "Researchers compared ways of measuring RSA while adults rested.",
+      "sample": "The analysis that split recordings into segments included 65 adults.",
+      "limitations": "Researchers studied adults at rest and did not test 15-second intervals."
+    },
+    "grossman2007": {
+      "design": "The authors reviewed and critiqued how researchers measure and interpret RSA.",
+      "sample": "This review has no single participant sample.",
+      "limitations": "Its conclusions draw on existing research. It offers no direct test of synchrony in mother-infant pairs."
+    },
+    "reilly2003": {
+      "design": "Each adult read aloud, read silently and rested while researchers tracked breathing movements.",
+      "sample": "All 18 participants were adults.",
+      "limitations": "The small experiment did not test mothers talking to infants."
+    },
+    "keller2014": {
+      "design": "The paper explains how to account for factors that could distort an interaction test.",
+      "sample": "The argument uses mathematical reasoning and requires no participant sample.",
+      "limitations": "The examples concern genes and environments. The same algebra applies to other interactions."
+    },
+    "belzak2019": {
+      "design": "The authors reviewed how researchers distinguish curved relationships from interactions.",
+      "sample": "The review draws on methods rather than one group of participants.",
+      "limitations": "The review describes a potential error. It cannot establish whether that error occurred in these families."
+    },
+    "rohrer2021": {
+      "design": "The authors explain how the choice of a scoring scale can affect a test for an interaction.",
+      "sample": "This methods paper has no single study sample.",
+      "limitations": "PubMed did not index this paper. We checked the quotation against the abstract in Crossref."
+    },
+    "mcclelland1993": {
+      "design": "The paper examines why interactions can be hard to detect in field studies.",
+      "sample": "The analysis uses mathematical reasoning without a specific participant sample.",
+      "limitations": "The argument concerns interactions in general. It does not focus on a moderator that researchers must estimate indirectly."
+    },
+    "aguinis2005": {
+      "design": "Researchers reviewed 30 years of published tests of whether relationships differ across groups.",
+      "sample": "The tests came from applied psychology and used categories to define groups.",
+      "limitations": "These findings concern group differences in applied psychology. They may not apply to continuous body signals during development."
+    },
+    "gelman2014": {
+      "design": "The authors show how to estimate the risk of getting the direction or size of an effect wrong.",
+      "sample": "The method does not depend on a particular participant sample.",
+      "limitations": "Researchers need evidence from outside the study to justify a plausible effect size."
+    },
+    "roisman2012": {
+      "design": "The authors offered guidance for testing interactions and reanalysed the NICHD Study of Early Child Care and Youth Development.",
+      "sample": "The children came from the NICHD early child care study (SECCYD).",
+      "limitations": "The analysis asked whether the link between caregiving sensitivity and outcomes varied with temperament. The exposure and moderator both differ from ours."
+    },
+    "jolicoeur2020": {
+      "design": "The authors compared methods for identifying the shape of an interaction in simulated studies.",
+      "sample": "Researchers generated data with known interaction patterns.",
+      "limitations": "The examples focus on how genes and environments interact."
+    },
+    "ringoot2015": {
+      "design": "The Generation R study followed families from the general population. Mothers, fathers and children each provided reports.",
+      "sample": "Analyses included about 3,100 to 3,200 children aged 6 years.",
+      "limitations": "Children were 6 when assessed, older than the toddlers Lan’s team assessed."
+    },
+    "richters1992": {
+      "design": "The author critically reviewed claims that depression can bias how mothers rate their children.",
+      "sample": "The review covered studies available by 1992.",
+      "limitations": "It predates models that combine several people’s reports to estimate an underlying trait."
+    },
+    "olino2020": {
+      "design": "Researchers tested whether questions about child temperament measured the same traits across groups of mothers. This is called measurement invariance.",
+      "sample": "The 935 mothers came from two community samples.",
+      "limitations": "Mothers rated temperament. This analysis did not cover problem ratings on the Child Behavior Checklist (CBCL). Even if questions group together in the same way, all ratings could still shift up or down together."
+    },
+    "gjerde2017": {
+      "design": "Researchers compared siblings within families in the Norwegian Mother and Child Cohort (MoBa).",
+      "sample": "The study included 17,830 siblings from 11,599 families.",
+      "limitations": "Mothers rated their own symptoms and their children’s problems. The most recent maternal rating came at the same time as the child rating."
+    },
+    "hannigan2018": {
+      "design": "A structural equation model compared children of twins and siblings in the Norwegian MoBa study. These relatives share different proportions of their genes.",
+      "sample": "The study included 22,195 mothers and 35,299 children.",
+      "limitations": "The study examined symptoms during pregnancy and relied on mothers’ reports."
+    },
+    "lewis2011": {
+      "design": "The study used assisted conception to compare parent-child pairs who shared genes with pairs who did not.",
+      "sample": "Researchers studied 852 families.",
+      "limitations": "The children were older than the toddlers in Lan’s study. Researchers assessed families at one time point, so timing cannot establish the direction of the link."
+    },
+    "netsi2018": {
+      "design": "Researchers followed families from the general population in the UK’s ALSPAC study.",
+      "sample": "The study included 9,848 mothers and 8,287 children.",
+      "limitations": "The researchers observed families from a UK cohort that began in the early 1990s. These observations alone cannot establish cause and effect."
+    },
+    "vanderweele2009": {
+      "design": "The paper explains the difference between effect modification and a causal interaction.",
+      "sample": "The definitions apply across studies and have no specific participant sample.",
+      "limitations": "The paper clarifies concepts. It does not test whether changing synchrony affects children."
+    },
+    "lipsitch2010": {
+      "design": "The authors explain how to use a comparison where no effect is expected to check a study for bias.",
+      "sample": "This methods paper has no single participant sample.",
+      "limitations": "A negative control can reveal a bias only if the same source of bias also affects that control."
+    },
+    "lawlor2016": {
+      "design": "The paper explains how comparing studies with different weaknesses can help researchers assess possible causes.",
+      "sample": "The approach draws on multiple sources of evidence without a single study sample.",
+      "limitations": "The authors describe a way to evaluate evidence. The argument alone cannot establish a cause."
+    },
+    "lebel2016": {
+      "design": "Researchers followed families from pregnancy. Mothers completed the EPDS depression questionnaire each trimester and 3 months after birth. Children had MRI scans of brain structure and water movement in tissue.",
+      "sample": "The study included 52 mothers and their children aged 2.6 to 5.1 years.",
+      "limitations": "The sample was small and the study had no behavioural outcome. We checked only the abstract."
+    },
+    "hay2020": {
+      "design": "Mothers completed the EPDS depression questionnaire during pregnancy and 3 months after birth. Researchers used diffusion MRI at about age 4 and the Child Behavior Checklist (CBCL) to assess children.",
+      "sample": "Researchers studied 54 mothers and their children.",
+      "limitations": "The reported link involved symptoms during pregnancy and children’s outward behaviour problems. It appeared only in boys. We read only the abstract."
+    },
+    "manning2022": {
+      "design": "In a smaller study within Pregnancy During the COVID-19 Pandemic, researchers scanned babies at about 3 months while they slept naturally.",
+      "sample": "Researchers scanned 75 infants. They could use 58 diffusion MRI scans and 41 resting-state functional MRI scans.",
+      "limitations": "The study focused on distress during pregnancy. Few functional scans were usable, and they measured brain activity during sleep."
+    },
+    "jaffer2026": {
+      "design": "At age 2, children watched videos while awake during resting-state functional MRI. Researchers examined how brain networks worked together.",
+      "sample": "Researchers could use 62 of the 84 scans they collected.",
+      "limitations": "The analysis covered entire networks. It did not test the specific link between the amygdala and prefrontal cortex."
+    },
+    "giesbrecht2021": {
+      "design": "The study plan describes online surveys during pregnancy and at 3, 6 and 12 months after birth.",
+      "sample": "The team aimed to recruit 9,200 people. More than 11,000 started the first survey.",
+      "limitations": "This paper describes the original plan. Other papers cover later visits and smaller studies within the cohort."
+    },
+    "uy2023": {
+      "design": "Researchers followed children from birth, collected resting-state functional MRI scans at age 6 and assessed outcomes at ages 7 to 8.",
+      "sample": "The main analysis included 541 children. Of those, 89 had brain scans.",
+      "limitations": "This single study combined mothers’ anxiety and depression in one score. We read only the abstract."
+    },
+    "wang2021": {
+      "design": "Researchers checked how consistently resting-state functional MRI measured connections in infants’ brains.",
+      "sample": "The analysis used 119 infant scans from four studies.",
+      "limitations": "Researchers compared measurements within the same session only."
+    },
+    "marek2022": {
+      "design": "Researchers examined links between brain measures and behaviour in three large sets of imaging data.",
+      "sample": "Together the datasets covered about 50,000 people.",
+      "limitations": "The study tested individual associations across the brains of older children and adults. It gives limited guidance for testing one circuit chosen in advance in infants."
+    },
+    "tsotsi2022": {
+      "design": "Researchers measured brain volumes by MRI soon after birth and recorded resting RSA when the children reached 42 months.",
+      "sample": "The study followed 73 children.",
+      "limitations": "The small sample gave limited precision. The study measured each child’s own RSA without testing synchrony with a parent."
+    },
+    "reindl2022": {
+      "design": "Researchers recorded both partners’ brain activity with near-infrared light (fNIRS) while recording heart activity with ECG.",
+      "sample": "The study included 34 mothers and their children.",
+      "limitations": "The sample was small, and the children were older than infants."
+    },
+    "lab_studies": {
+      "design": "The lab describes its ongoing studies on a public website.",
+      "sample": "The page describes projects and has no single participant sample.",
+      "limitations": "The page helps recruit participants. A measure could be missing from the page even if the lab collects it."
+    }
+  },
+  "dag": {
+    "note": "The arrows show possible links between factors before birth and at the two study visits. They are assumptions about what might influence what. The study cannot establish cause and effect.",
+    "nodes": {
+      "G": {
+        "label": "Mother’s genetic risk and depression history",
+        "status": "The study left both factors unmeasured.",
+        "wave": "before birth"
+      },
+      "A": {
+        "label": "Family hardship, resources and partner support",
+        "status": "The study partly measured family adversity, low socioeconomic status and support from a partner.",
+        "wave": "before birth"
+      },
+      "P": {
+        "label": "Depression symptoms in pregnancy",
+        "status": "Lan’s team left symptoms during pregnancy unmeasured.",
+        "wave": "before birth"
+      },
+      "N": {
+        "label": "Infant temperament and early self-regulation",
+        "status": "The study measured temperament and early self-regulation with some error.",
+        "wave": "6 months"
+      },
+      "D": {
+        "label": "Mother’s depression symptoms (EPDS)",
+        "status": "Mothers rated their symptoms on the EPDS questionnaire. Its reliability was about .76.",
+        "wave": "6 months"
+      },
+      "S": {
+        "label": "True RSA synchrony in play",
+        "status": "The pair’s underlying synchrony is latent. We must estimate it from recordings.",
+        "wave": "6 months"
+      },
+      "R": {
+        "label": "Each person’s RSA level and reaction to play",
+        "status": "We can estimate each person’s level and response from the same recording.",
+        "wave": "6 months"
+      },
+      "M": {
+        "label": "Motion, voice, breathing, posture and touch",
+        "status": "Lan’s team left movement, vocal sounds, breathing, posture and physical contact unmeasured.",
+        "wave": "6 months"
+      },
+      "Sm": {
+        "label": "Estimated synchrony slope from 12 intervals",
+        "status": "We can calculate this score. We estimate its reliability at about 0.1 for planning.",
+        "wave": "6 months"
+      },
+      "U": {
+        "label": "Other factors that change the symptom link",
+        "status": "These factors remain unmeasured. They could change how strongly mothers’ and children’s symptoms are linked.",
+        "wave": "any"
+      },
+      "D2": {
+        "label": "Mother’s depression symptoms at 24 months",
+        "status": "Symptoms at this age appear to have gone unmeasured in Lan’s study.",
+        "wave": "24 months"
+      },
+      "Y": {
+        "label": "Child’s internalizing problems",
+        "status": "These problems, such as worry or withdrawal, are latent. We infer them from reports.",
+        "wave": "24 months"
+      },
+      "Ym": {
+        "label": "Mother’s rating of child problems (CBCL)",
+        "status": "The study recorded the mother’s rating of internalizing problems on the Child Behavior Checklist.",
+        "wave": "24 months"
+      },
+      "Z": {
+        "label": "Returned at 24 months",
+        "status": "Of the pairs who joined, 69% returned.",
+        "wave": "24 months"
+      }
+    },
+    "edges": {
+      "D->Y": "The main question is how closely mothers’ symptoms at 6 months relate to children’s internalizing problems at 24 months. The study cannot show that one causes the other.",
+      "S->Y": "Hypothesis H1 says that the link between maternal symptoms (D) and child problems (Y) is weaker at higher synchrony (S). An arrow alone cannot show this interaction.",
+      "U->Y": "A hidden factor could change how strongly mothers’ and children’s symptoms are linked. Child scores might then spread out more at some maternal symptom levels. If synchrony is hard to measure, the model could wrongly credit it for that pattern.",
+      "G->D": "An inherited tendency toward depression could help explain a mother’s symptoms.",
+      "G->Y": "A child could inherit some of the same risk. This could link the two sets of symptoms even without a direct effect of the mother’s symptoms.",
+      "A->D": "Family hardship could contribute to a mother’s depressive symptoms.",
+      "A->Y": "The same hardship could also contribute to a child’s problems, making the two sets of symptoms look related.",
+      "P->D": "Mothers with symptoms during pregnancy are more likely to have symptoms after birth.",
+      "P->Y": "Symptoms during pregnancy also have their own links to child outcomes. That could help explain a link seen after birth.",
+      "D->D2": "Depressive symptoms can persist. A score at 6 months may tell us about ongoing exposure and how a mother feels when she rates her child at 24 months.",
+      "D2->Y": "In a sibling study, only mothers’ symptoms measured at the time of the child assessment remained significantly linked to child problems.",
+      "D2->Ym": "A mother’s mood when she rates her child might affect the rating. Researchers disagree about whether this bias occurs.",
+      "Y->Ym": "The child’s difficulties can show up in the mother’s answers on the questionnaire.",
+      "S->Sm": "Twelve short recording intervals give us little information for estimating one pair’s underlying synchrony.",
+      "R->Sm": "The slope may reflect one person’s typical RSA or response to play even if the partners’ body signals do not influence each other.",
+      "M->Sm": "Moving and speaking can change activity levels and breathing. Both can affect RSA readings and make the pair look more synchronized.",
+      "N->S": "An infant’s temperament might shape how closely the pair’s RSA tracks together. Lan’s team found no significant link with infants’ negative emotions.",
+      "N->Y": "Early differences in temperament could also predict later problems. This could help explain a link between synchrony and child problems.",
+      "N->M": "Fussy babies may move and make sounds more often.",
+      "D->S": "Mothers’ symptoms might relate to synchrony. Neither Lan’s study nor a study of preschoolers detected this link.",
+      "D->Z": "Mothers’ symptoms could affect who returns. If child problems also affect attendance, analysing only returning families could distort the interaction.",
+      "Y->Z": "Families might be more or less likely to return depending on the child’s difficulties. That could change which families have child scores."
+    }
+  }
+}

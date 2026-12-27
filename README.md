@@ -6,32 +6,28 @@
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset=".github/readme/reliability-dark-still.jpg">
   <source media="(prefers-reduced-motion: reduce)" srcset=".github/readme/reliability-light-still.jpg">
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/reliability-dark.svg">
-  <img src=".github/readme/reliability-light.svg" width="100%" alt="Left, twelve-epoch traces from three synthetic mother and infant pairs. Right, the estimated reliability of one pair’s synchrony score rises from 0.11 at 12 epochs to 0.50 at 80.">
+  <img src=".github/readme/reliability-light.svg" width="100%" alt="Left, twelve time windows for three simulated mother and baby pairs. Right, the estimated reliability of one pair’s synchrony score rises from 0.11 at 12 time windows to 0.50 at 80.">
 </picture>
 
-*The traces are synthetic. The curve is a planning estimate computed from the paper's published variances, not a value the paper reports.*
+*The lines show simulated recordings. The curve estimates how much a longer recording might improve a score. The original study did not measure this curve.*
 
-An evidence-to-hypothesis workbench built around one published result: Lan et al. (2024), *Maternal postnatal depressive symptoms and children's internalizing problems: the moderating role of mother-infant RSA synchrony* ([PMC10932888](https://pmc.ncbi.nlm.nih.gov/articles/PMC10932888/)).
+During play, a mother's heart rate changes as she breathes. So does her baby's. Do those changes follow a similar pattern? In [a 2024 study by Lan and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC10932888/), the link between a mother's depression symptoms and her child's later emotional difficulties was weaker when the two patterns tracked each other more closely.
 
-It asks whether the reported synchrony-by-depression interaction is specific to dyadic co-regulation, or is what a 3-minute measurement and a latent-moderator model would return anyway. It answers with sourced evidence, arithmetic on the published numbers, a study design with falsification tests, and a simulation in which the truth is known.
+Can three minutes of play tell us why? This project uses published numbers and simulated studies to explore what the researchers could detect and what else might explain the pattern. The simulations use no family records. They cannot prove that synchrony protects children or that the original study was wrong.
 
-**Public sources and synthetic data only.** No cohort or patient data is in this repository or was used to make it. Nothing here shows that the published finding is wrong.
+## Explore the study
 
-## Look at it
+[Open the interactive guide](https://samuelkahessay.github.io/sync-stress/) or open `workbench/index.html` in a browser. The page works offline. Only links to outside sources need a connection.
 
-Open `workbench/index.html` in a browser, or read the same page at <https://samuelkahessay.github.io/syncstress/>. It is one self-contained file and makes no network requests.
-
-| Tab | What it shows |
+| Tab | What you can do |
 |---|---|
-| Overview | The argument in eight figures: one dyad's recording, the reported finding, how well three minutes measures a dyad, what the published design returns when the truth is known, two impostors, and a design that could tell. |
-| Evidence map | One mark per claim, laid out by hypothesis and by whether it supports or challenges the buffering reading. Every claim that bears on one hypothesis and five alternatives. Each published finding carries a verbatim quote, its source, design, sample and limits, and a record of the check that found the quote in the source. Inferences and search gaps are labelled as such. |
-| Published numbers | What the paper's own tables imply, drawn: the reported simple slopes, the size a significant estimate must have, and the model-implied spread of the outcome. Then where each input is printed. |
-| Causal design | The assumed diagram, estimand, bias risks, negative controls and sensitivity analyses. |
-| Stress test | A matrix of every analysis in every synthetic world, where the truth is known. Selecting a world shows each of its cohorts as one dot. |
-| Design calculator | Power and exaggeration for any sample size, recording length or moderator reliability, with a power map over dyads and minutes. |
-| Documents | The reviewer brief, scientific case, study design, validation plan, novelty search and decision log. |
-
-Start with `docs/brief.md` for the one-page version.
+| Start here | Follow one example pair and see what changes when a study records more play. |
+| Evidence | Compare explanations and read the researchers' own words. |
+| Study results | Read the original findings alongside calculations based on the published numbers. |
+| Study design | Trace possible explanations and see how a new study could test them. |
+| Simulations | Compare the answers different methods give when we know the answer in advance. |
+| Calculator | Change the sample size and recording time to see the chance of detecting a pattern. |
+| Reading guides | Read seven student guides and follow links to the full technical documents. |
 
 ## What it found
 
@@ -100,6 +96,7 @@ src/syncstress/
     audit.py        arithmetic on published numbers
     provenance.py   quote and number verification
     analysis.py     the battery for one dataset
+    assets/         page text, charts, and student reading guides
     report.py       generated documents       workbench.py   page builder
 results/     simulation output (synthetic), optimizer check, standard-error check, superseded runs
 tools/       citation refresh, result-claim refresh, optimizer check, standard-error checks
@@ -113,7 +110,7 @@ workbench/   index.html
 - Citations are built from bibliographic records by `tools/refresh_citations.py`, not typed.
 - Every number taken from the anchor paper is listed with the table cell or sentence position it comes from and is re-read, with its sign, from the fetched full text.
 - An **inference** or **gap** must say what it rests on and may not carry a quote.
-- Every simulation number in a document is generated from `results/`. A test fails if a document is stale.
+- The technical reports use generated results from `results/`. The site pairs these results with student explanations in `src/syncstress/assets/`. When the research changes, check the student explanations against the updated results.
 
 ## What this cannot establish
 

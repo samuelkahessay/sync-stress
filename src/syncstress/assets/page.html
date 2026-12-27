@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Synchrony stress test: an evidence-to-hypothesis workbench</title>
-<meta name="description" content="Does mother-infant RSA synchrony buffer the child, and could the data tell? Sourced evidence, arithmetic on one published result, a falsifiable design and a stress test on synthetic data.">
-<meta property="og:title" content="Synchrony stress test">
-<meta property="og:description" content="An evidence-to-hypothesis workbench built around one published moderation finding. Public sources and synthetic data only.">
+<title>Sync Stress | What can three minutes of play tell us?</title>
+<meta name="description" content="Explore a study of mothers and babies. Learn how researchers measure synchrony during play and test explanations with simulated studies.">
+<meta property="og:title" content="Sync Stress | What can three minutes of play tell us?">
+<meta property="og:description" content="Follow a mother and baby through a simulated play session. See what one study found and how a longer recording could change the results.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 8c2-6 4-6 6 0s4 6 6 0' fill='none' stroke='%23257de0' stroke-width='1.6'/%3E%3Cpath d='M3 8c2 6 4 6 6 0s4-6 6 0' fill='none' stroke='%236a4ce2' stroke-width='1.6'/%3E%3C/svg%3E">
 <style>/*__CSS__*/</style>
@@ -15,18 +15,42 @@
 <div class="viz-root">
   <header class="top">
     <div class="top-inner">
-      <p class="brand">Evidence-to-hypothesis workbench, proof of concept</p>
-      <h1>Does mother-infant RSA synchrony buffer the child, and could the data tell?</h1>
-      <nav id="tabs" role="tablist" aria-label="Sections"></nav>
+      <p class="brand">Sync Stress · Mother and baby synchrony</p>
+      <h1>What can three minutes of play tell us?</h1>
+      <nav id="tabs" role="tablist" aria-label="Explore the study"></nav>
     </div>
   </header>
   <p class="banner" role="note"><span class="banner-mark" aria-hidden="true"></span>
-    <span><strong>Synthetic data only.</strong> Every simulation result on this page comes from computer-generated cohorts.
-    No cohort or patient data was used. Published numbers are quoted from public papers and marked as such.</span></p>
+    <span><strong>Simulations use synthetic data only.</strong> The computer generated the examples. We used published results and no individual family records.</span></p>
+  <details class="terms">
+    <summary>Key terms and abbreviations</summary>
+    <dl class="kv">
+      <dt>RSA</dt>
+      <dd>Respiratory sinus arrhythmia is the <a href="https://pubmed.ncbi.nlm.nih.gov/20420940/" rel="noopener">change in heart rate with breathing</a>. The size of that change can rise or fall during play.</dd>
+      <dt>Synchrony</dt>
+      <dd>How closely a mother's and baby's RSA change together over time. A pair is also called a dyad. One short time window is an epoch.</dd>
+      <dt>Internalizing problems</dt>
+      <dd>Emotional difficulties that can be hard to see, such as anxiety or withdrawal. The mother rated them using the Child Behavior Checklist (CBCL). She rated her own symptoms on the Edinburgh Postnatal Depression Scale (EPDS).</dd>
+      <dt>Slope (B)</dt>
+      <dd>How much one score is predicted to change as another goes up by one point. A downward line has a negative slope.</dd>
+      <dt>Interaction</dt>
+      <dd>The link between two scores changes depending on a third factor, called a moderator. Here we ask whether higher synchrony weakens the link between a mother's symptoms and her child's difficulties. We call that idea buffering.</dd>
+      <dt>Standard deviation (SD)</dt>
+      <dd>A measure of how far scores typically fall from their average. Variance is the square of the SD. Standardized scores use SDs as units so we can compare different scales.</dd>
+      <dt>Standard error (SE)</dt>
+      <dd>How much an estimate would typically vary if we repeated the study with new families. A larger SE means a less precise estimate.</dd>
+      <dt>Significance and p values</dt>
+      <dd>If there were no effect, how often would a test give a result at least this extreme? The p value answers that question under the test's assumptions. A small p value alone cannot show that an effect is important or that one thing caused another.</dd>
+      <dt>Reliability</dt>
+      <dd>How much of the variation in scores reflects real differences between pairs. A value near 0 means mostly measurement noise. A value near 1 means little noise.</dd>
+      <dt>Power</dt>
+      <dd>The chance that a test detects an effect of a given size when that effect is present. At 80% power, we would expect about 8 out of 10 studies to detect it.</dd>
+    </dl>
+  </details>
   <main id="view" tabindex="-1"></main>
   <footer class="foot" id="foot"></footer>
 </div>
-<aside id="drawer" class="drawer" hidden aria-label="Claim detail"></aside>
+<aside id="drawer" class="drawer" hidden aria-label="Evidence and sources"></aside>
 <div id="tip" class="tip" role="tooltip" hidden></div>
 <script type="application/json" id="data">"__DATA__"</script>
 <!--__SCRIPTS__-->

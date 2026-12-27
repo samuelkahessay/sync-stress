@@ -101,7 +101,7 @@
     const rand = WB.rng(STRIP_SEED);
     const jitter = dyads.map(() => 0.15 + 0.7 * rand.uniform());
     const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec - 60 * Math.floor(sec / 60))).padStart(2, "0")}`;
-    const epochSpan = (k) => `${clock((k - 1) * ES)}–${clock(k * ES)}`;
+    const epochSpan = (k) => `${clock((k - 1) * ES)} to ${clock(k * ES)}`;
 
     const start = opts.dyad != null ? dyads.findIndex((d) => d.id === opts.dyad) : 0;
     let index = start >= 0 ? start : 0, timer = null, hot = null;
@@ -112,8 +112,8 @@
       hot = k;
     }
     function epochTip(d, q) {
-      return WB.tipText(`Epoch ${q.epoch}, ${epochSpan(q.epoch)}`,
-        `Mother ${num(q.mother)} (${num(q.m)} from her mean)`, `Infant ${num(q.infant)} (${num(q.i)} from the infant's mean)`, `Dyad ${d.id}`);
+      return WB.tipText(`Interval ${q.epoch}, ${epochSpan(q.epoch)}`,
+        `Mother's RSA ${num(q.mother)} (${num(q.m)} from her mean)`, `Infant's RSA ${num(q.infant)} (${num(q.i)} from the infant's mean)`, `Pair ${d.id}`);
     }
     function bindEpoch(el, d, q) {
       el.addEventListener("pointerenter", () => setHot(q.epoch));
@@ -132,8 +132,8 @@
       const step = T * ES <= 300 ? 30 : 60;
       const xt = [];
       for (let t = 0; t <= T * ES; t += step) xt.push(t);
-      WB.axis.y(f.svg, y, { x: f.x0, right: f.x1, ticks: WB.ticks(-lim, lim, 4), format: (v) => num(v, 0), label: "RSA, centred on each partner's own mean", labelX: 4 });
-      WB.axis.x(f.svg, x, { y: f.y0, ticks: xt, format: clock, label: `Time into the recording, ${ES}-second epochs` });
+      WB.axis.y(f.svg, y, { x: f.x0, right: f.x1, ticks: WB.ticks(-lim, lim, 4), format: (v) => num(v, 0), label: "RSA relative to each person's mean", labelX: 4 });
+      WB.axis.x(f.svg, x, { y: f.y0, ticks: xt, format: clock, label: `Time in ${ES}-second intervals` });
       const at = (q) => x((q.epoch - 0.5) * ES);
       for (const q of d.pairs) {
         f.svg.append(remember(q.epoch, s("rect", { class: "dt-epoch", x: x((q.epoch - 1) * ES), y: f.y1, width: x(ES) - x(0), height: f.y0 - f.y1 })));
@@ -152,7 +152,7 @@
         f.svg.append(bindEpoch(s("rect", { x: x((q.epoch - 1) * ES), y: f.y1, width: x(ES) - x(0), height: f.y0 - f.y1, fill: "transparent" }), d, q));
       }
       f.svg.setAttribute("role", "img");
-      f.svg.setAttribute("aria-label", `Mother and infant RSA over ${d.pairs.length} epochs for dyad ${d.id}. The table view lists the values.`);
+      f.svg.setAttribute("aria-label", `Pair ${d.id}. Lines show how far each person's RSA is above or below their mean over ${d.pairs.length} intervals. The table gives the original values.`);
       return f.svg;
     }
 
@@ -162,8 +162,8 @@
       const pw = f.x1 - f.x0, ph = f.y0 - f.y1, ppu = Math.min(pw, ph) / (2 * lim);
       const xl = pw / 2 / ppu, yl = ph / 2 / ppu;
       const x = WB.scale.linear(-xl, xl, f.x0, f.x1), y = WB.scale.linear(-yl, yl, f.y0, f.y1);
-      WB.axis.y(f.svg, y, { x: f.x0, right: f.x1, ticks: WB.ticks(-yl, yl, 4), format: (v) => num(v, 0), label: "Infant RSA, centred", labelX: 4 });
-      WB.axis.x(f.svg, x, { y: f.y0, ticks: WB.ticks(-xl, xl, Math.max(3, Math.round(pw / 70))), format: (v) => num(v, 0), label: "Mother RSA, centred" });
+      WB.axis.y(f.svg, y, { x: f.x0, right: f.x1, ticks: WB.ticks(-yl, yl, 4), format: (v) => num(v, 0), label: "Infant's RSA minus mean", labelX: 4 });
+      WB.axis.x(f.svg, x, { y: f.y0, ticks: WB.ticks(-xl, xl, Math.max(3, Math.round(pw / 70))), format: (v) => num(v, 0), label: "Mother's RSA minus mean" });
       const id = `dt-clip-${++clipUid}`;
       f.svg.append(s("clipPath", { id }, s("rect", { x: f.x0, y: f.y1, width: pw, height: ph })));
       const clipped = s("g", { "clip-path": `url(#${id})` });
@@ -183,7 +183,7 @@
       f.svg.append(placeLabel(`slope ${num(d.slope)}`, x(reach), y(reach * d.slope), taken, f, d.slope >= 0 ? ["above-left", "below", "left"] : ["below-left", "above", "left"], 8));
       for (const q of d.pairs) f.svg.append(bindEpoch(s("circle", { cx: x(q.m), cy: y(q.i), r: 12, fill: "transparent" }), d, q));
       f.svg.setAttribute("role", "img");
-      f.svg.setAttribute("aria-label", `Infant against mother RSA for the ${d.pairs.length} epochs of dyad ${d.id}, with its least-squares slope of ${num(d.slope)}.`);
+      f.svg.setAttribute("aria-label", `Pair ${d.id}. Each of ${d.pairs.length} dots shows one interval. Read the mother's RSA on the horizontal axis and the infant's on the vertical axis. The fitted line has a slope of ${num(d.slope)}.`);
       return f.svg;
     }
 
@@ -192,14 +192,14 @@
       const x = WB.scale.linear(-slim, slim, f.x0, f.x1);
       const yOf = (i) => f.y1 + jitter[i] * (f.y0 - f.y1);
       f.svg.append(s("rect", { class: "dt-band", x: x(trueMean - trueSd), y: f.y1, width: x(trueMean + trueSd) - x(trueMean - trueSd), height: f.y0 - f.y1 }));
-      const bandLabel = `planning spread of true slopes, ${num(trueMean)} ± ${num(trueSd)}`;
+      const bandLabel = `Assumed slopes, ${num(trueMean)} ± ${num(trueSd)}`;
       const bw = WB.measure(bandLabel, 12, 400), bx = clamp(x(trueMean) - bw / 2, f.x0, f.x1 - bw);
       f.svg.append(s("text", { x: bx, y: 12 }, bandLabel));
-      const axisLabel = width < 560 ? "Each dyad's own least-squares slope" : `Each dyad's own least-squares slope, infant RSA on mother RSA, ${T} epochs`;
+      const axisLabel = width < 560 ? "Slope for each pair" : `Slope for each pair, infant RSA versus mother RSA over ${T} intervals`;
       WB.axis.x(f.svg, x, { y: f.y0, ticks: WB.ticks(-slim, slim, Math.max(4, Math.round(width / 110))), format: (v) => num(v, 1), label: axisLabel });
       dyads.forEach((dy, i) => { if (i !== index) f.svg.append(s("circle", { class: "dt-dot", cx: x(dy.slope), cy: yOf(i), r: 4 })); });
       const cur = dyads[index], cx = x(cur.slope), cy = yOf(index);
-      const label = `${cur.id}: ${num(cur.slope)}`, lw = WB.measure(label, 12, 600);
+      const label = `${cur.id} · ${num(cur.slope)}`, lw = WB.measure(label, 12, 600);
       f.svg.append(s("line", { class: "dt-tick", x1: cx, x2: cx, y1: f.y1 - 4, y2: f.y0 }), s("circle", { class: "dt-current", cx, cy, r: 6 }),
         s("text", { class: "strong halo", x: clamp(cx - lw / 2, f.x0, f.x1 - lw), y: f.y1 - 8 }, label));
       const hover = s("circle", { class: "dt-hover", r: 8, visibility: "hidden" });
@@ -213,13 +213,13 @@
       f.svg.addEventListener("pointermove", (e) => {
         const i = nearest(e);
         hover.setAttribute("cx", x(dyads[i].slope)); hover.setAttribute("cy", yOf(i)); hover.setAttribute("visibility", "visible");
-        WB.tip.show(e, WB.tipText(`${dyads[i].id}: slope ${num(dyads[i].slope)}`, "Click to show this dyad"));
+        WB.tip.show(e, WB.tipText(`Pair ${dyads[i].id} · slope ${num(dyads[i].slope)}`, "Select to see this pair's recording"));
       });
       f.svg.addEventListener("pointerleave", () => { hover.setAttribute("visibility", "hidden"); WB.tip.hide(); });
       f.svg.addEventListener("click", (e) => { stop(); select(nearest(e)); });
       Object.entries({
-        tabindex: 0, role: "slider", class: "wb-svg dt-strip-svg", "aria-label": "Dyads ordered by their own least-squares slope",
-        "aria-valuemin": 1, "aria-valuemax": n, "aria-valuenow": rankOf.get(index) + 1, "aria-valuetext": `${cur.id}, slope ${num(cur.slope)}`,
+        tabindex: 0, role: "slider", class: "wb-svg dt-strip-svg", "aria-label": "Use the arrow keys to select a pair in order of slope",
+        "aria-valuemin": 1, "aria-valuemax": n, "aria-valuenow": rankOf.get(index) + 1, "aria-valuetext": `Pair ${cur.id}, slope ${num(cur.slope)}`,
       }).forEach(([k, v]) => f.svg.setAttribute(k, v));
       f.svg.addEventListener("keydown", (e) => {
         const r = rankOf.get(index);
@@ -230,7 +230,7 @@
         select(byRank[clamp(to, 0, n - 1)]);
       });
       return h("div", { class: "dt-strip" },
-        h("p", { class: "dt-strip-head" }, `All ${int(n)} dyads. These slopes have a standard deviation of ${num(slopeSd)}; the planning standard deviation of true slopes is ${num(trueSd)}.`),
+        h("p", { class: "dt-strip-head" }, `Each dot represents one of ${int(n)} pairs. The estimated slopes have a standard deviation (SD) of ${num(slopeSd)}. For planning, we assume an SD of ${num(trueSd)} for the true slopes.`),
         f.svg);
     }
 
@@ -247,7 +247,7 @@
     }
 
     const readout = h("p", { class: "dt-readout", "aria-live": "polite" });
-    const sayDyad = () => { const d = dyads[index]; readout.textContent = `Dyad ${d.id}, ${index + 1} of ${int(n)}: its own least-squares slope is ${num(d.slope)}.`; };
+    const sayDyad = () => { const d = dyads[index]; readout.textContent = `Pair ${d.id} (${index + 1} of ${int(n)}). Estimated slope ${num(d.slope)}.`; };
     const body = h("div", { class: "plot" });
     const handle = WB.mount(body, draw);
     function select(i) {
@@ -260,7 +260,7 @@
       if (el.refreshTable) el.refreshTable();
       if (opts.onSelect) opts.onSelect(dyads[index].id);
     }
-    const play = h("button", { class: "btn", type: "button", "aria-pressed": "false", onclick: () => (timer ? stop() : begin()) }, "Play");
+    const play = h("button", { class: "btn", type: "button", "aria-pressed": "false", onclick: () => (timer ? stop() : begin()) }, "Play through pairs");
     function begin() {
       play.setAttribute("aria-pressed", "true");
       play.textContent = "Pause";
@@ -271,11 +271,11 @@
       clearInterval(timer);
       timer = null;
       play.setAttribute("aria-pressed", "false");
-      play.textContent = "Play";
+      play.textContent = "Play through pairs";
     }
     const controls = h("div", { class: "dt-controls" },
-      h("button", { class: "btn", type: "button", onclick: () => { stop(); select(index - 1); } }, "Previous dyad"),
-      h("button", { class: "btn", type: "button", onclick: () => { stop(); select(index + 1); } }, "Next dyad"),
+      h("button", { class: "btn", type: "button", onclick: () => { stop(); select(index - 1); } }, "Previous pair"),
+      h("button", { class: "btn", type: "button", onclick: () => { stop(); select(index + 1); } }, "Next pair"),
       play, readout);
     sayDyad();
 
@@ -283,25 +283,25 @@
     const el = WB.figure({
       id: "dyad-trace",
       basis: "example",
-      title: `Each dyad's synchrony score rests on ${T} pairs of numbers from ${minutesWords(minutes)} of recording`,
-      deck: `One synthetic cohort of ${int(n)} dyads, generated by this project's simulator in the format of the analysis command; no real family. ` +
-        `Left, one dyad's RSA in ${ES}-second epochs; right, the same ${T} epochs as pairs, with this dyad's own least-squares slope. ` +
-        "Below, that slope for every dyad in the cohort.",
+      title: `How do we estimate synchrony from ${minutesWords(minutes)} of recording?`,
+      deck: `Choose a mother and infant from this simulated study of ${int(n)} pairs. The lines show how each person's RSA differs from their own average. Hover over any ${ES}-second interval to find the same readings in the scatterplot. ` +
+        `Each dot there combines both readings. An upward slope means the infant's RSA tends to be higher when the mother's RSA is higher. ` +
+        "Select a dot in the bottom chart to compare another pair.",
       controls,
       body,
       legend: WB.legend([
         { label: "Mother", color: "var(--series-7)", shape: "dot" },
         { label: "Infant", color: "var(--series-3)", shape: "square" },
-        { label: "This dyad's own least-squares slope", color: "var(--text-primary)", shape: "line" },
-        { label: "Planning spread of true slopes, mean ± 1 SD", color: "var(--dt-band)", shape: "rect" },
+        { label: "Best-fit line for this pair", color: "var(--text-primary)", shape: "line" },
+        { label: "Assumed true slopes, mean ± 1 SD", color: "var(--dt-band)", shape: "rect" },
       ]),
-      note: `The band is an assumption, not an estimate from this cohort: the published average slope of ${num(trueMean)} and a standard deviation of ${num(trueSd)}, ` +
-        `one of ${readings} readings of the published tables. The slope here is a plain least-squares fit of the ${T} pairs; the analyses in this project also remove each dyad's time trend.`,
+      note: `The simulator created these recordings in the format used for analysis. No real families appear here. The line uses least squares to fit ${T} paired readings. The full analysis also removes each pair's trend over time. ` +
+        `The shaded band shows a planning assumption. It uses the published mean slope (${num(trueMean)}) and an SD of ${num(trueSd)}, one of ${readings} possible estimates from the published tables.`,
       table: () => {
         const d = dyads[index];
         return {
-          caption: `Dyad ${d.id}. Its own least-squares slope is ${num(d.slope)}.`,
-          columns: ["Epoch", "Time", { label: "Mother RSA", num: true }, { label: "Infant RSA", num: true }],
+          caption: `Original RSA readings for pair ${d.id}. The fitted slope is ${num(d.slope)}.`,
+          columns: ["Interval", "Time", { label: "Mother's RSA", num: true }, { label: "Infant's RSA", num: true }],
           rows: d.pairs.map((q) => [String(q.epoch), epochSpan(q.epoch), num(q.mother), num(q.infant)]),
         };
       },
@@ -375,8 +375,8 @@
       const xh = pw / 2 / ppu, yh = ph / 2 / ppu;
       const x = WB.scale.linear(center - xh, center + xh, f.x0, f.x1), y = WB.scale.linear(center - yh, center + yh, f.y0, f.y1);
       const tickN = (px) => Math.max(3, Math.round(px / 80));
-      WB.axis.y(f.svg, y, { x: f.x0, right: f.x1, ticks: WB.ticks(center - yh, center + yh, tickN(ph)), format: (v) => num(v, 1), label: "Score", labelX: 4 });
-      WB.axis.x(f.svg, x, { y: f.y0, ticks: WB.ticks(center - xh, center + xh, tickN(pw)), format: (v) => num(v, 1), label: "True slope (same units on both axes)" });
+      WB.axis.y(f.svg, y, { x: f.x0, right: f.x1, ticks: WB.ticks(center - yh, center + yh, tickN(ph)), format: (v) => num(v, 1), label: "Estimated synchrony score", labelX: 4 });
+      WB.axis.x(f.svg, x, { y: f.y0, ticks: WB.ticks(center - xh, center + xh, tickN(pw)), format: (v) => num(v, 1), label: "True synchrony slope" });
       const reach = Math.min(xh, yh);
       f.svg.append(s("g", { class: "ref-line" }, s("line", { x1: x(center - reach), y1: y(center - reach), x2: x(center + reach), y2: y(center + reach) })));
       const sigma = errorSd(p.syncSd, rel);
@@ -404,7 +404,7 @@
       const idText = [0.6, 0.4, 0.8, 0.2, -0.2, -0.4, -0.6].reduce((got, t) => got || placeLabel(idLabel, ...onDiagonal(t), dotBoxes, f, ["below-right", "above-left"], 6, true), null);
       if (idText) f.svg.append(idText);
       if (!Number.isFinite(sigma)) {
-        f.svg.append(s("text", { class: "strong halo", x: (f.x0 + f.x1) / 2, y: (f.y0 + f.y1) / 2, "text-anchor": "middle" }, "Too few epochs for a score"));
+        f.svg.append(s("text", { class: "strong halo", x: (f.x0 + f.x1) / 2, y: (f.y0 + f.y1) / 2, "text-anchor": "middle" }, "Too few intervals for a score"));
       }
       const hover = s("circle", { class: "dt-hover", r: 7, visibility: "hidden" });
       f.svg.append(hover);
@@ -413,23 +413,23 @@
         const r = f.svg.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
         const q = pts.reduce((a, b) => ((b.cx - px) ** 2 + (b.cy - py) ** 2 < (a.cx - px) ** 2 + (a.cy - py) ** 2 ? b : a));
         hover.setAttribute("cx", q.cx); hover.setAttribute("cy", q.cy); hover.setAttribute("visibility", "visible");
-        WB.tip.show(e, WB.tipText(`Score ${num(q.score)}`, `True slope ${num(q.t)}`, "An illustrative dyad, not data"));
+        WB.tip.show(e, WB.tipText(`Estimated score ${num(q.score)}`, `True slope ${num(q.t)}`, "Example pair drawn from the formula"));
       });
       f.svg.addEventListener("pointerleave", () => { hover.setAttribute("visibility", "hidden"); WB.tip.hide(); });
       f.svg.setAttribute("role", "img");
-      f.svg.setAttribute("aria-label", `${int(u.length)} illustrative dyads, score against true slope, drawn at a reliability of ${rel.toFixed(2)}.`);
+      f.svg.setAttribute("aria-label", `${int(u.length)} example pairs. Each dot compares the estimated score with the true slope at a reliability of ${rel.toFixed(2)}.`);
       return { svg: f.svg, beyond };
     }
 
     function curvePanel(width, height, rel) {
       const f = WB.plot(width, height, { l: 46, r: 18, t: 30, b: 46 });
       const x = WB.scale.linear(0, CLOUD_MAX_MINUTES, f.x0, f.x1), y = WB.scale.linear(0, 1, f.y0, f.y1);
-      WB.axis.y(f.svg, y, { x: f.x0, right: f.x1, ticks: [0, 0.2, 0.4, 0.6, 0.8, 1], format: (v) => v.toFixed(1), label: "Reliability of one dyad's score", labelX: 4 });
-      WB.axis.x(f.svg, x, { y: f.y0, ticks: width < 420 ? [0, 20, 40, 60, 80] : [0, 10, 20, 30, 40, 50, 60, 70, 80], format: String, label: `Minutes of usable recording, ${p.epochSeconds}-second epochs` });
+      WB.axis.y(f.svg, y, { x: f.x0, right: f.x1, ticks: [0, 0.2, 0.4, 0.6, 0.8, 1], format: (v) => v.toFixed(1), label: "Reliability of a pair's score", labelX: 4 });
+      WB.axis.x(f.svg, x, { y: f.y0, ticks: width < 420 ? [0, 20, 40, 60, 80] : [0, 10, 20, 30, 40, 50, 60, 70, 80], format: String, label: `Usable minutes (${p.epochSeconds}-second intervals)` });
       const need = [[0.5, fifty()], [0.8, eighty()]];
       need.forEach(([level, epochs]) => {
         const m = epochs == null ? null : minutesOf(epochs, p.epochSeconds);
-        const label = m == null ? `${level.toFixed(1)} is out of reach` : m > CLOUD_MAX_MINUTES ? `${level.toFixed(1)} needs more than ${CLOUD_MAX_MINUTES} min` : `${level.toFixed(1)} needs ${fmtMin(m)}`;
+        const label = m == null ? `${level.toFixed(1)} is unattainable` : m > CLOUD_MAX_MINUTES ? `${level.toFixed(1)} needs more than ${CLOUD_MAX_MINUTES} min` : `${level.toFixed(1)} needs ${fmtMin(m)}`;
         WB.refLine(f.svg, { y, at: level, from: f.x0, to: f.x1, label, anchor: level < 0.8 ? "end" : "start" });
         if (m != null && m <= CLOUD_MAX_MINUTES) f.svg.append(s("line", { class: "rc-drop", x1: x(m), x2: x(m), y1: y(level), y2: f.y0 }));
       });
@@ -438,7 +438,7 @@
       if (range) {
         const [lo, hi] = range, bx = x(pubMinutes);
         f.svg.append(WB.tip.bind(s("rect", { class: "rc-range", x: bx - 5, y: y(hi), width: 10, height: y(lo) - y(hi), rx: 2 }),
-          () => WB.tipText(`${lo.toFixed(2)} to ${hi.toFixed(2)}`, `Range across readings of the published tables, at ${fmtMin(pubMinutes)}`), { focusable: false }));
+          () => WB.tipText(`${lo.toFixed(2)} to ${hi.toFixed(2)}`, `Range of estimates from the published tables at ${fmtMin(pubMinutes)}`), { focusable: false }));
         taken.push(markBox(bx, (y(lo) + y(hi)) / 2, Math.max(6, (y(lo) - y(hi)) / 2)));
       }
       const curvePts = curve().filter(([m]) => m > 0).map(([m, r]) => [x(m), y(r)]);
@@ -451,14 +451,14 @@
           if (m > CLOUD_MAX_MINUTES) continue;
           const dot = s("circle", { class: "ring-dot", cx: x(m), cy: y(sim.mean), r: 5 });
           taken.push(markBox(x(m), y(sim.mean), 6));
-          WB.tip.bind(dot, () => WB.tipText(`Simulated ${sim.mean.toFixed(2)}`, `${int(sim.epochs)} epochs, ${fmtMin(m)}`, `Formula ${reliabilityAt(p, m).toFixed(2)}`, `Mean over ${sim.cells} design-grid cells`), { focusable: false });
+          WB.tip.bind(dot, () => WB.tipText(`Simulated ${sim.mean.toFixed(2)}`, `${int(sim.epochs)} intervals, ${fmtMin(m)}`, `Formula prediction ${reliabilityAt(p, m).toFixed(2)}`, `Average across ${sim.cells} study designs`), { focusable: false });
           f.svg.append(dot);
         }
       }
       const cm = clamp(p.minutes, 0, CLOUD_MAX_MINUTES), cx = x(cm), cy = y(rel);
       f.svg.append(s("circle", { class: "end-dot", cx, cy, r: 5.5, fill: "var(--series-1)" }));
       taken.push(markBox(cx, cy, 6));
-      f.svg.append(placeLabel(`${fmtMin(p.minutes)}: ${rel.toFixed(2)}`, cx, cy, taken, f, ["below-right", "right", "above-left", "left", "below", "above"], 12));
+      f.svg.append(placeLabel(`${fmtMin(p.minutes)} · ${rel.toFixed(2)}`, cx, cy, taken, f, ["below-right", "right", "above-left", "left", "below", "above"], 12));
       if (range) {
         const rangeLabel = placeLabel(`${range[0].toFixed(2)} to ${range[1].toFixed(2)}`, x(pubMinutes), y(range[0]) - 2, taken, f, ["right", "below-right"], 10, true);
         if (rangeLabel) f.svg.append(rangeLabel);
@@ -469,14 +469,14 @@
       hit.addEventListener("pointermove", (e) => {
         const m = minutesAt(e);
         cursor.setAttribute("x1", x(m)); cursor.setAttribute("x2", x(m)); cursor.setAttribute("visibility", "visible");
-        WB.tip.show(e, WB.tipText(`Reliability ${reliabilityAt(p, m).toFixed(2)}`, `${fmtMin(m)}, ${int(epochsOf(m, p.epochSeconds))} epochs`, "Click to set the recording length"));
+        WB.tip.show(e, WB.tipText(`Reliability ${reliabilityAt(p, m).toFixed(2)}`, `${fmtMin(m)}, ${int(epochsOf(m, p.epochSeconds))} intervals`, "Select this recording length"));
       });
       hit.addEventListener("pointerleave", () => { cursor.setAttribute("visibility", "hidden"); WB.tip.hide(); });
       hit.addEventListener("click", (e) => setMinutes(minutesAt(e), true));
       f.svg.prepend(hit);
       f.svg.append(cursor);
       f.svg.setAttribute("role", "img");
-      f.svg.setAttribute("aria-label", "Reliability against minutes of usable recording. The table view lists the values.");
+      f.svg.setAttribute("aria-label", "The curve shows how score reliability changes with recording time. The table lists values by minute.");
       return f.svg;
     }
 
@@ -488,8 +488,8 @@
       const height = wide ? 380 : Math.min(340, Math.max(280, width));
       const cloud = cloudPanel(cloudW, height, rel);
       big.textContent = rel.toFixed(2);
-      bigNote.textContent = `reliability at ${fmtMin(p.minutes)}, ${int(epochsOf(p.minutes, p.epochSeconds))} epochs of ${p.epochSeconds} seconds`;
-      beyondNote.textContent = cloud.beyond ? `${int(cloud.beyond)} of ${int(u.length)} scores fall beyond the frame and are marked at its edge.` : "";
+      bigNote.textContent = `reliability at ${fmtMin(p.minutes)}, ${int(epochsOf(p.minutes, p.epochSeconds))} intervals of ${p.epochSeconds} seconds`;
+      beyondNote.textContent = cloud.beyond ? `${int(cloud.beyond)} of ${int(u.length)} scores fall outside the chart. Their dots sit at the edge.` : "";
       return h("div", { class: "rc-grid" + (wide ? " rc-wide" : "") }, cloud.svg, curvePanel(curveW, wide ? height : 260, rel));
     }
 
@@ -498,7 +498,7 @@
     body.append(plotEl);
     const handle = WB.mount(plotEl, draw);
 
-    const slider = WB.slider({ label: "Usable recording per dyad", min: CLOUD_MIN_MINUTES, max: CLOUD_MAX_MINUTES, step: 0.5, value: p.minutes, format: fmtMin, onInput: (v) => setMinutes(v, true) });
+    const slider = WB.slider({ label: "Usable recording per pair", min: CLOUD_MIN_MINUTES, max: CLOUD_MAX_MINUTES, step: 0.5, value: p.minutes, format: fmtMin, onInput: (v) => setMinutes(v, true) });
     const presets = [["Published design", pubMinutes], ["Proposed design", proMinutes]].map(([name, m]) =>
       h("button", { class: "btn", type: "button", "data-minutes": m, onclick: () => setMinutes(m, true) }, `${name}, ${fmtMin(m)}`));
     const syncControls = () => {
@@ -516,9 +516,9 @@
 
     const legendHolder = h("div", {});
     const legendItems = () => WB.legend([
-      { label: "Formula", color: "var(--series-1)", shape: "line" },
-      usesPlanning(p) ? { label: "Simulated, mean of the design-grid cells", color: "var(--text-primary)", shape: "ring" } : null,
-      p.epochSeconds === PUB.epoch_seconds ? { label: `Range across readings of the published tables at ${fmtMin(pubMinutes)}, ${DERIVED.reliability_range.map((v) => v.toFixed(2)).join(" to ")}`, color: "var(--rc-range)", shape: "rect" } : null,
+      { label: "Planning formula", color: "var(--series-1)", shape: "line" },
+      usesPlanning(p) ? { label: "Average across simulated study designs", color: "var(--text-primary)", shape: "ring" } : null,
+      p.epochSeconds === PUB.epoch_seconds ? { label: `Range of estimates from the published tables at ${fmtMin(pubMinutes)}, ${DERIVED.reliability_range.map((v) => v.toFixed(2)).join(" to ")}`, color: "var(--rc-range)", shape: "rect" } : null,
       { label: "Score equals true slope", color: "var(--text-secondary)", shape: "dash" },
     ]);
     legendHolder.append(legendItems());
@@ -526,14 +526,14 @@
     const el = WB.figure({
       id: "reliability-cloud",
       basis: "illustration",
-      title: `What a reliability of ${rs.toFixed(2)} looks like: on the planning estimate, about ${pct(1 - rs)} of the variance between dyads' ${PUB.n_epochs}-epoch scores is sampling noise`,
-      deck: `Left, ${int(u.length)} illustrative dyads drawn in the browser: true slope across, score up. Their scores correlate with their true slopes exactly as the formula's reliability says, ` +
-        "so as the recording gets longer the same dyads close in on the diagonal. Right, the formula's reliability by minutes of usable recording.",
+      title: `With ${PUB.n_epochs} intervals, the planning formula attributes about ${pct(1 - rs)} of the variation in scores to sampling noise`,
+      deck: `That gives a reliability of ${rs.toFixed(2)} under the original planning assumptions. Try a longer recording. For each of the ${int(u.length)} pairs, read the true slope on the horizontal axis and the estimated score on the vertical axis. Both use the same units. ` +
+        "A dot on the diagonal means an exact match. Watch the dots move closer to the line as reliability rises on the curve.",
       controls: opts.controls === false ? null : h("div", { class: "rc-controls" }, slider, h("div", { class: "rc-presets" }, presets)),
       body,
       legend: legendHolder,
-      note: h("span", {}, "The cloud is drawn from the planning formula and is not data. The formula assumes independent epochs; autocorrelated RSA carries less information per minute than this assumes. " +
-        "The paper does not report this reliability; it is a planning estimate from the published tables. ", WB.cite("C-AUD-03")),
+      note: h("span", {}, "The dots illustrate the formula. We placed the dots so their agreement with the true slopes matches the reliability predicted by the formula. The paper did not report this reliability. We estimated it from the published tables for planning. " +
+        "The formula assumes independent intervals. If RSA values in successive intervals are correlated, each minute can give less information than the formula assumes. ", WB.cite("C-AUD-03")),
       table: () => {
         const lengths = [CLOUD_MIN_MINUTES, pubMinutes, proMinutes, CLOUD_MAX_MINUTES, p.minutes,
           ...[fifty(), eighty()].filter((e) => e != null).map((e) => minutesOf(e, p.epochSeconds)),
@@ -541,7 +541,7 @@
         const rows = [...new Set(lengths)].sort((a, b) => a - b);
         const showSims = usesPlanning(p);
         return {
-          columns: ["Minutes", "Epochs", "Formula", ...(showSims ? ["Simulated"] : [])],
+          columns: ["Minutes", "Intervals", "Predicted reliability", ...(showSims ? ["Mean simulated reliability"] : [])],
           rows: rows.map((m) => {
             const epochs = epochsOf(m, p.epochSeconds), sim = sims.find((q) => Math.abs(q.epochs - epochs) < 1e-9);
             return [num(m, m % 1 ? 2 : 0), num(epochs, epochs % 1 ? 1 : 0), reliabilityAt(p, m).toFixed(2), ...(showSims ? [sim ? sim.mean.toFixed(2) : "–"] : [])];
@@ -617,7 +617,7 @@
       const rel = reliabilityAt(p, minutes), pw = powerAt(dyads, rel), need = enrolledFor(rel, 0.8);
       return { dyads, minutes, rel, pw, need, epochs: epochsOf(minutes, p.epochSeconds) };
     };
-    const needText = (need) => (Number.isFinite(need) ? `${int(need)} dyads` : "no number of dyads");
+    const needText = (need) => (Number.isFinite(need) ? `${int(need)} pairs` : "no number of pairs");
 
     function draw(width) {
       const narrow = width < 560;
@@ -638,8 +638,8 @@
         }
       }
       f.svg.classList.add("pl-overlay");
-      WB.axis.y(f.svg, y, { x: f.x0, right: f.x1, ticks: MINUTE_TICKS, format: (v) => String(v), grid: false, label: "Minutes of usable recording per dyad, log scale", labelX: 4 });
-      WB.axis.x(f.svg, x, { y: f.y0, ticks: DYAD_TICKS, format: (v) => int(v), label: narrow ? "Dyads enrolled, log scale" : `Dyads enrolled, ${pct(p.attrition)} lost before the outcome, log scale` });
+      WB.axis.y(f.svg, y, { x: f.x0, right: f.x1, ticks: MINUTE_TICKS, format: (v) => String(v), grid: false, label: "Usable minutes per pair (log scale)", labelX: 4 });
+      WB.axis.x(f.svg, x, { y: f.y0, ticks: DYAD_TICKS, format: (v) => int(v), label: narrow ? "Pairs enrolled (log scale)" : `Pairs enrolled (log scale), ${pct(p.attrition)} lost to follow-up` });
       const taken = [], isoLines = [];
       for (const [target, name] of [[0.5, pct(0.5)], [0.8, narrow ? pct(0.8) : `${pct(0.8)} power`]]) {
         // Whole dyads make a staircase where one dyad spans pixels; the line runs through the middle row of each step.
@@ -669,8 +669,8 @@
           const cx = x(c.n_dyads), cy = y(minutesOf(c.n_epochs, PUB.epoch_seconds));
           f.svg.append(...haloed(s("circle", { class: "pl-cell", cx, cy, r: 5.5, fill: bandColor(bandOf(rate(c).rate)) })));
           taken.push(markBox(cx, cy, 8));
-          markers.push({ cx, cy, at: { dyads: c.n_dyads, minutes: minutesOf(c.n_epochs, PUB.epoch_seconds) }, tip: () => WB.tipText(`Simulated ${pct(rate(c).rate, 1)} ± ${pct(2 * rate(c).mc_se, 1)}`, `Formula ${pct(c.analytic_power, 1)}`,
-            `${int(c.n_dyads)} dyads, ${fmtMin(minutesOf(c.n_epochs, PUB.epoch_seconds))}, ${int(c.n_epochs)} epochs`, `${int(c.replicates)} synthetic cohorts, mean structure only`) });
+          markers.push({ cx, cy, at: { dyads: c.n_dyads, minutes: minutesOf(c.n_epochs, PUB.epoch_seconds) }, tip: () => WB.tipText(`Simulated power ${pct(rate(c).rate, 1)} ± ${pct(2 * rate(c).mc_se, 1)}`, `Predicted power ${pct(c.analytic_power, 1)}`,
+            `${int(c.n_dyads)} pairs, ${fmtMin(minutesOf(c.n_epochs, PUB.epoch_seconds))}, ${int(c.n_epochs)} intervals`, `${int(c.replicates)} simulated studies modelling the average child score`) });
         }
       }
       const designs = [[PUB, "Published design", "Published"], [PRO, "Proposed design", "Proposed"]].map(([d, name, short]) => {
@@ -678,7 +678,7 @@
         f.svg.append(...haloed(s("rect", { class: "pl-design", x: cx - 9, y: cy - 9, width: 18, height: 18, rx: 2 })));
         taken.push(markBox(cx, cy, 10));
         const own = C.power(p.effect, C.interactionSe(d.n_dyads * (1 - d.attrition_rate), reliabilityAt(p, designMinutes(d)), R2));
-        markers.push({ cx, cy, at: { dyads: d.n_dyads, minutes: designMinutes(d) }, tip: () => WB.tipText(`${name}: ${pct(own)} power`, `${int(d.n_dyads)} dyads, ${fmtMin(designMinutes(d))}, ${pct(d.attrition_rate)} lost before the outcome`) });
+        markers.push({ cx, cy, at: { dyads: d.n_dyads, minutes: designMinutes(d) }, tip: () => WB.tipText(`${name} · ${pct(own)} power`, `${int(d.n_dyads)} pairs, ${fmtMin(designMinutes(d))}, ${pct(d.attrition_rate)} lost to follow-up`) });
         return { label: narrow ? short : name, cx, cy };
       });
       const around = ["right", "above-right", "below-right", "left", "above-left", "below-left", "above", "below"];
@@ -715,17 +715,17 @@
       return h("div", { class: "pl-wrap", style: `width:${width}px;height:${height}px` }, cv, f.svg);
     }
 
-    const readout = h("p", { class: "pl-readout", "aria-live": "polite" }, "Hover the map, or focus it and use the arrow keys, to read a design. Click or press Enter to pick it.");
+    const readout = h("p", { class: "pl-readout", "aria-live": "polite" }, "Hover or use the arrow keys to explore the map. Hold Shift for larger steps. Click or press Enter to choose a design.");
     function paintCursor(extra, evt) {
       if (!layer || !cursor) return;
       const cx = layer.x(cursor.dyads), cy = layer.y(cursor.minutes), info = describe(cursor.dyads, cursor.minutes);
       layer.ring.setAttribute("transform", `translate(${cx} ${cy})`); layer.ring.setAttribute("visibility", "visible");
-      const lines = [`${int(info.dyads)} dyads enrolled, ${fmtMin(info.minutes)}, ${int(info.epochs)} epochs`, `Reliability ${info.rel.toFixed(2)}`,
-        `80% power needs ${needText(info.need)} at this length`];
+      const lines = [`${int(info.dyads)} pairs enrolled, ${fmtMin(info.minutes)}, ${int(info.epochs)} intervals`, `Reliability ${info.rel.toFixed(2)}`,
+        `80% power requires ${needText(info.need)}`];
       const r = layer.svg.getBoundingClientRect();
       WB.tip.show(evt && evt.clientX != null ? evt : { clientX: r.left + cx, clientY: r.top + cy },
-        extra ? [extra, h("hr", { class: "pl-tip-rule" }), WB.tipText(`Map: ${pct(info.pw)} power`, ...lines)] : WB.tipText(`Power ${pct(info.pw)}`, ...lines));
-      readout.textContent = `${int(info.dyads)} dyads, ${fmtMin(info.minutes)}: reliability ${info.rel.toFixed(2)}, power ${pct(info.pw)}. 80% power needs ${needText(info.need)} at this length.`;
+        extra ? [extra, h("hr", { class: "pl-tip-rule" }), WB.tipText(`Map prediction · ${pct(info.pw)} power`, ...lines)] : WB.tipText(`Power ${pct(info.pw)}`, ...lines));
+      readout.textContent = `With ${int(info.dyads)} pairs and ${fmtMin(info.minutes)} per pair, reliability is ${info.rel.toFixed(2)} and power is ${pct(info.pw)}. At this length, 80% power requires ${needText(info.need)}.`;
     }
     function choose(at) {
       p.current = at;
@@ -735,7 +735,7 @@
     }
 
     const body = h("div", { class: "plot pl-map", tabindex: 0, role: "group", "aria-roledescription": "power map",
-      "aria-label": "Power by dyads enrolled and minutes of recording. Arrow keys move the cursor, Shift moves further, Enter picks the design." });
+      "aria-label": "Power by pairs enrolled and minutes per pair. Use arrow keys to explore, Shift for larger steps and Enter to choose." });
     const handle = WB.mount(body, draw);
     body.addEventListener("focus", () => {
       if (!body.matches(":focus-visible")) return;
@@ -759,7 +759,7 @@
 
     const SEG = 34, bands = EDGES.length + 1;
     const scale = h("div", { class: "pl-scale" }, h("span", { class: "pl-scale-name" }, "Power"),
-      s("svg", { class: "pl-scale-bar", width: bands * SEG, height: 28, viewBox: `0 0 ${bands * SEG} 28`, role: "img", "aria-label": `Power bands with edges at ${EDGES.map((e) => pct(e)).join(", ")}` },
+      s("svg", { class: "pl-scale-bar", width: bands * SEG, height: 28, viewBox: `0 0 ${bands * SEG} 28`, role: "img", "aria-label": `The colour changes at power levels of ${EDGES.map((e) => pct(e)).join(", ")}` },
         Array.from({ length: bands }, (_, i) => s("rect", { x: i * SEG + 1, y: 0, width: SEG - 2, height: 10, rx: 2, fill: bandColor(i) })),
         EDGES.map((e, i) => s("text", { x: (i + 1) * SEG, y: 24, "text-anchor": "middle" }, pct(e)))));
     // The kit's swatches have no hollow square, the design marker's shape.
@@ -769,7 +769,7 @@
     function drawLegend() {
       const keys = WB.legend([
         { label: "50% and 80% power", color: "var(--text-primary)", shape: "line" },
-        showGrid() ? { label: "Simulated power, synthetic cohorts, same bands", color: "var(--text-primary)", shape: "ring" } : null,
+        showGrid() ? { label: "Simulated power on the same colour scale", color: "var(--text-primary)", shape: "ring" } : null,
         p.current ? { label: "Selected design", color: "var(--text-primary)", shape: "ring" } : null,
       ]);
       keys.append(designKey);
@@ -780,9 +780,9 @@
     const title = h("span", {}), deck = h("span", {});
     function words() {
       const at = (d) => enrolledFor(reliabilityAt(p, designMinutes(d)), 0.8);
-      title.textContent = `80% power takes ${needText(at(PUB))} at ${minutesWords(designMinutes(PUB))} of recording and ${needText(at(PRO))} at ${minutesWords(designMinutes(PRO))}`;
-      deck.textContent = `Planning-formula power to detect a true interaction of ${num(-Math.abs(p.effect))} with ${pct(p.attrition)} of dyads lost before the outcome, ` +
-        "by dyads enrolled and minutes of usable recording. Both axes are logarithmic.";
+      title.textContent = `For 80% power, plan for ${needText(at(PUB))} with ${minutesWords(designMinutes(PUB))} per pair or ${needText(at(PRO))} with ${minutesWords(designMinutes(PRO))} per pair`;
+      deck.textContent = `Power is the chance of detecting an interaction if it exists. Here we assume a true interaction of ${num(-Math.abs(p.effect))} and expect ${pct(p.attrition)} of pairs to miss follow-up. ` +
+        "Move right to enrol more pairs or up to record longer. Follow a line to trade recording time for pairs at the same power. On both log scales, equal steps multiply the value by the same factor.";
     }
     words();
     const reps = cells.length ? cells[0].replicates : 0;
@@ -793,14 +793,14 @@
       deck,
       body: h("div", {}, body, readout),
       legend: legendHolder,
-      note: "Power here is for an estimator that uses the mean structure only. Approximations: independent epochs, an error-free exposure independent of synchrony, a linear outcome, " +
-        `an association of ${num(Math.sqrt(R2))} between exposure and outcome, loss to follow-up at random. The standard error is the small-effect form, so for a large interaction measured with low reliability the power shown is too high. ` +
-        `The stress test is the check: its synthetic cohorts are the ringed dots, ${int(reps)} a cell, shown when the inputs match theirs. At twelve epochs that analysis's standard error is conservative (results, section 9).`,
+      note: "The formula models only the average child score. It assumes independent intervals, a linear relationship, and random loss to follow-up. It also assumes that the mother's symptom score has no measurement error, is independent of synchrony " +
+        `and has a correlation of ${num(Math.sqrt(R2))} with the child's score. The standard error formula assumes a small interaction. It overstates power for large interactions when reliability is low. ` +
+        `Circles show results from ${int(reps)} simulated studies per design when the settings match. At ${PUB.n_epochs} intervals the analysis tends to overestimate the standard error.`,
       table: () => {
         const sim = showGrid();
         return {
-          caption: sim ? null : `Simulated cells use a true interaction of ${num(cells.length ? cells[0].effect : NaN)}, the planning inputs and ${pct(PUB.attrition_rate)} attrition; they are listed when the figure's inputs match.`,
-          columns: ["Dyads", "Minutes", "Epochs", "Formula", ...(sim ? ["Simulated", "± 2 MC SE", "Cohorts"] : [])],
+          caption: sim ? null : `The simulations use a true interaction of ${num(cells.length ? cells[0].effect : NaN)}, the planning inputs and ${pct(PUB.attrition_rate)} loss to follow-up. The table shows those results when the settings match.`,
+          columns: ["Pairs enrolled", "Minutes", "Intervals", "Predicted power", ...(sim ? ["Simulated power", "± 2 simulation standard errors", "Simulated studies"] : [])],
           rows: cells.slice().sort((a, b) => a.n_epochs - b.n_epochs || a.n_dyads - b.n_dyads).map((c) => {
             const m = minutesOf(c.n_epochs, PUB.epoch_seconds), pw = powerAt(c.n_dyads, reliabilityAt(p, m));
             return [int(c.n_dyads), num(m, m % 1 ? 1 : 0), int(c.n_epochs), pct(pw, 1), ...(sim ? [pct(rate(c).rate, 1), pct(2 * rate(c).mc_se, 1), int(c.replicates)] : [])];

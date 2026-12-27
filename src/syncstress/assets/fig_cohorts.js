@@ -21,13 +21,13 @@
     for (const [name, d] of [["the published design", PUB], ["the proposed design", PRO]]) {
       if (sc.params.n_dyads === d.n_dyads && sc.params.n_epochs === d.n_epochs) return name;
     }
-    return `${int(sc.params.n_dyads)} dyads with ${minutesText(minutesOf(sc))} minutes of recording`;
+    return `${int(sc.params.n_dyads)} pairs with ${minutesText(minutesOf(sc))} minutes of recording`;
   }
   const NOUN = {
-    naive_two_stage: "the baseline analysis",
-    latent_joint: "the latent model",
-    latent_joint_single: "the latent model fitted from one start",
-    calibrated_two_stage: "the mean-structure-only analysis",
+    naive_two_stage: "the raw score model",
+    latent_joint: "the joint model",
+    latent_joint_single: "the joint model with one starting point",
+    calibrated_two_stage: "the average score model",
   };
   const nounOf = (m) => NOUN[m] || METHOD[m].label;
   const capital = (text) => text[0].toUpperCase() + text.slice(1);
@@ -94,12 +94,12 @@
 
   // ------------------------------------------------------------- cohort-rain
   const CLASS = {
-    right: "Significant, true direction",
-    wrong: "Significant and misleading: wrong sign, or synchrony is inert",
+    right: "Significant, correct direction",
+    wrong: "Significant with a wrong sign or no true interaction",
     none: "Not significant",
-    failed: "No estimate: improper solution or collapsed variance",
+    failed: "No usable estimate",
   };
-  const COUNTED = { right: "significant in the true direction", wrong: "significant and misleading", none: "not significant" };
+  const COUNTED = { right: "significant in the correct direction", wrong: "significant in the wrong direction or false alarms", none: "not significant" };
   const STACK = { right: 0, wrong: 1, none: 2 }; // order within a bin, from the baseline up
   const FALL = 420; // ms one dot takes to fall
   const SWEEP = 520; // ms between the leftmost and the rightmost dot starting to fall
@@ -216,20 +216,20 @@
     const t = p.truth, pub = DERIVED.standardized_interaction;
     const showPub = atPublishedSize(p.sc);
     const merged = showPub && Math.abs(x(pub) - x(t)) < 3, narrow = width < 520;
-    const mergedText = narrow ? `truth ${num(t)}, as published` : `truth ${num(t)}, as large as the published estimate`;
-    items.push({ ...beside(x(t), merged ? mergedText : `truth ${num(t)}`, showPub && !merged && pub > t ? "end" : "start", width), line: x(t) });
+    const mergedText = narrow ? `set to ${num(t)} as published` : `set to ${num(t)}, matching the published estimate`;
+    items.push({ ...beside(x(t), merged ? mergedText : `true value ${num(t)}`, showPub && !merged && pub > t ? "end" : "start", width), line: x(t) });
     if (showPub && !merged) {
       items.push({ ...beside(x(pub), `${narrow ? "published" : "published estimate"} ${num(pub)}`, pub < t ? "end" : "start", width), line: x(pub) });
     }
     const msa = p.m.median_significant_abs;
     if (msa != null && p.significant > 0) {
-      const size = `${narrow ? "median significant" : "median size when significant"} ${num(msa)}`;
+      const size = `${narrow ? "median size" : "median size if significant"} ${num(msa)}`;
       const [a, b] = t !== 0 ? [x(t), x(clampX(Math.sign(t) * msa))] : [x(clampX(-msa)), x(clampX(msa))];
-      const label = t !== 0 && p.m.estimates_structural_effect ? `${size}, ${num(msa / Math.abs(t), 1)}× ${narrow ? "truth" : "the truth"}` : size;
+      const label = t !== 0 && p.m.estimates_structural_effect ? `${size}, ${num(msa / Math.abs(t), 1)}× ${narrow ? "true size" : "the true size"}` : size;
       items.push(...bracket(a, b, label, width));
     }
     if (pile) {
-      const text = `${int(p.counts.failed)} no estimate`, w = WB.measure(text, 12, 600);
+      const text = `${int(p.counts.failed)} without estimates`, w = WB.measure(text, 12, 600);
       items.push(w <= pile.x1 - pile.x0 ? centred((pile.x0 + pile.x1) / 2, text, width, 600) : beside(pile.x1 + 5, text, "end", width));
     }
     if (lo) items.push(beside(lo.x0 - 5, `${int(lo.list.length)} below ${num(LO, 1)}`, "start", width, 400));
@@ -297,13 +297,13 @@
   function stopSummary(stop) {
     const n = { right: 0, wrong: 0, none: 0, failed: 0 };
     stop.list.forEach((c) => { n[c.cls] += 1; });
-    const head = stop.name === "no estimate" ? `${int(n.failed)} cohorts with no estimate` : `${int(stop.list.length)} cohort${stop.list.length === 1 ? "" : "s"}, estimates ${stop.name}`;
+    const head = stop.name === "no estimate" ? `${int(n.failed)} studies without estimates` : `${int(stop.list.length)} ${stop.list.length === 1 ? "study" : "studies"}, estimates ${stop.name}`;
     return [head, ...["right", "wrong", "none"].filter((k) => n[k]).map((k) => `${int(n[k])} ${COUNTED[k]}`)];
   }
   function failureReason(m) {
     const f = m.failed_reasons;
-    if (f) return `${int(f.improper)} improper, ${int(f.boundary)} zero slope variance, ${int(f.singular + f.not_converged)} not a maximum`;
-    return "The first-stage fit failed or the synchrony score's estimated reliability collapsed";
+    if (f) return `${int(f.improper)} invalid solutions, ${int(f.boundary)} with zero slope variance, ${int(f.singular + f.not_converged)} without a confirmed maximum`;
+    return "The first step failed or the estimated reliability of the score was too low";
   }
 
   // opts: { scenario, method, compare: scenario key or null, controls: true, animate: true, onMethod(method) }
@@ -353,7 +353,7 @@
       g.canvas = WB.canvas(width, height);
 
       const svg = s("svg", { class: "wb-svg cr-svg", width, height, "aria-hidden": "true" });
-      WB.axis.x(svg, L.x, { y: base, ticks: tickValues(L.x1 - L.x0), format: tickText, label: "Estimated standardized interaction" });
+      WB.axis.x(svg, L.x, { y: base, ticks: tickValues(L.x1 - L.x0), format: tickText, label: width < 300 ? "Estimated interaction" : "Estimated interaction (standardized)" });
       for (const b of [g.lo, g.hi, g.pile]) if (b) svg.append(s("line", { class: "baseline", x1: b.x0, x2: b.x1, y1: base, y2: base }));
       drawLabels(svg, g.items, g.bandH, base);
       const cursor = s("rect", { class: "cr-cursor", x: 0, y: g.bandH, width: 0, height: plotH, rx: 3, visibility: "hidden" });
@@ -363,7 +363,7 @@
       const live = h("p", { class: "cr-live", "aria-live": "polite" });
       const stage = h("div", {
         class: "cr-stage", style: `height:${height}px`, tabindex: 0, role: "group", "aria-roledescription": "dot plot", "aria-describedby": "tip",
-        "aria-label": `${p.sc.title}. ${int(p.significant)} of ${int(p.total)} synthetic cohorts significant${p.counts.failed ? `, ${int(p.counts.failed)} with no estimate` : ""}. Left and right arrow keys move across the bins; the table view lists every bin.`,
+        "aria-label": `${p.sc.title}. ${int(p.significant)} of ${int(p.total)} simulated studies found a significant interaction${p.counts.failed ? `, ${int(p.counts.failed)} with no estimate` : ""}. Use left and right arrows to explore groups of estimates. The table lists counts by range.`,
       }, g.canvas.el, svg);
 
       // Nearest dot under the pointer.
@@ -377,8 +377,8 @@
         if (!best) { ring.setAttribute("visibility", "hidden"); WB.tip.hide(); return; }
         ring.setAttribute("cx", best.x); ring.setAttribute("cy", best.y); ring.setAttribute("visibility", "visible");
         WB.tip.show(e, best.cls === "failed"
-          ? WB.tipText(`No estimate: ${int(p.counts.failed)} of ${int(p.total)} cohorts`, failureReason(p.m), "Counted as not significant")
-          : WB.tipText(`Estimate ${num(best.est)}`, best.cls !== "wrong" ? capital(COUNTED[best.cls]) : p.truth !== 0 ? "Significant with the wrong sign" : "Significant, though synchrony moderates nothing here", "One synthetic cohort"));
+          ? WB.tipText(`${int(p.counts.failed)} of ${int(p.total)} studies gave no estimate`, failureReason(p.m), "Counted as not significant")
+          : WB.tipText(`Estimated interaction ${num(best.est)}`, best.cls !== "wrong" ? capital(COUNTED[best.cls]) : p.truth !== 0 ? "Significant in the wrong direction" : "False alarm. The simulation has no interaction with synchrony.", "One simulated study"));
       });
       stage.addEventListener("pointerleave", () => { ring.setAttribute("visibility", "hidden"); WB.tip.hide(); });
 
@@ -410,8 +410,8 @@
 
       const head = h("div", { class: "cr-head" },
         h("span", { class: "cr-name" }, p.sc.title),
-        h("span", { class: "cr-meta" }, `${int(p.sc.params.n_dyads)} dyads, ${minutesText(minutesOf(p.sc))} minutes of recording, ${int(p.total)} synthetic cohorts`),
-        h("span", { class: "cr-count" }, `${int(p.significant)} of ${int(p.total)} significant`));
+        h("span", { class: "cr-meta" }, `${int(p.sc.params.n_dyads)} pairs, ${minutesText(minutesOf(p.sc))} minutes of recording, ${int(p.total)} simulated studies`),
+        h("span", { class: "cr-count" }, `${int(p.significant)} of ${int(p.total)} significant results`));
       return { g, node: h("div", { class: "cr-panel" }, head, stage, live) };
     }
 
@@ -427,26 +427,26 @@
     function titleText() {
       const [a, b] = panels, noun = nounOf(state.method);
       if (!b) {
-        const truth = a.truth !== 0 ? `a true interaction of ${num(a.truth)}` : "no true moderation by synchrony";
-        return `At ${designOf(a.sc)} with ${truth}, ${noun} was significant in ${int(a.significant)} of ${int(a.total)} synthetic cohorts` +
+        const truth = a.truth !== 0 ? `a true interaction of ${num(a.truth)}` : "no interaction with synchrony";
+        return `With ${designOf(a.sc)} and ${truth}, ${noun} found a significant result in ${int(a.significant)} of ${int(a.total)} simulated studies` +
           (a.counts.failed ? ` and gave no estimate in ${int(a.counts.failed)}` : "");
       }
       if (a.truth === b.truth && designOf(a.sc) !== designOf(b.sc)) {
-        const truth = a.truth !== 0 ? `the same true interaction of ${num(a.truth)}` : "no true moderation by synchrony in either";
-        return `With ${truth}, ${noun} was significant in ${int(a.significant)} of ${int(a.total)} synthetic cohorts at ${designOf(a.sc)} and in ${int(b.significant)} of ${int(b.total)} at ${designOf(b.sc)}`;
+        const truth = a.truth !== 0 ? `the same true interaction of ${num(a.truth)}` : "no interaction with synchrony in either design";
+        return `With ${truth}, ${noun} found a significant result in ${int(a.significant)} of ${int(a.total)} simulated studies using ${designOf(a.sc)} and ${int(b.significant)} of ${int(b.total)} using ${designOf(b.sc)}`;
       }
-      return `${capital(noun)} was significant in ${int(a.significant)} of ${int(a.total)} synthetic cohorts in the upper world and in ${int(b.significant)} of ${int(b.total)} in the lower`;
+      return `${capital(noun)} found a significant interaction in ${int(a.significant)} of ${int(a.total)} simulated studies in the first scenario and ${int(b.significant)} of ${int(b.total)} in the second`;
     }
     function deckText() {
-      return `Each dot is one synthetic cohort, placed at the interaction ${nounOf(state.method)} estimated and stacked with its neighbours. ` +
-        (panels.some((p) => p.counts.failed) ? "Hollow dots, piled at the right, are cohorts whose fit gave no estimate." : "Every cohort gave an estimate.");
+      return `Each dot is a simulated study. Taller stacks mean more studies gave similar estimates. A negative estimate means the predicted slope relating the mother's symptoms to the child's score falls as synchrony increases. ` +
+        (panels.some((p) => p.counts.failed) ? "Hollow dots on the right are studies with no usable estimate." : "Every study gave an estimate.");
     }
     function noteText() {
-      const pubLine = panels.some((p) => atPublishedSize(p.sc)) ? ", and a second marks the published estimate" : "";
-      const parts = [`Synthetic data. The dashed line marks the truth the simulation set${pubLine}. A fit that gave no estimate counts as not significant, so the counts are rates of the whole procedure (results, section 2).`];
-      if (state.method.startsWith("latent_joint")) parts.push("The latent model is this project's implementation of the published model class.");
+      const pubLine = panels.some((p) => atPublishedSize(p.sc)) ? " At the published sample size, compare it with the published estimate." : "";
+      const parts = [`The dashed line marks the interaction set in the simulation.${pubLine} The median size uses only significant estimates and ignores their sign. Studies without a usable estimate still count toward the total and count as non-significant.`];
+      if (state.method.startsWith("latent_joint")) parts.push("We built our own version of the model used in the paper.");
       if (panels.some((p) => !p.m.estimates_structural_effect)) {
-        parts.push(`Where this analysis's coefficient has another target than the structural interaction${state.method === "naive_two_stage" ? " (the baseline's is per SD of the noisy observed slope)" : ""}, its estimates need not centre on the truth line and no ratio to the truth is shown (results, section 3).`);
+        parts.push(`Some estimates measure a different quantity than the interaction we set.${state.method === "naive_two_stage" ? " The raw slope analysis uses one standard deviation of the observed slopes, which include measurement noise." : ""} In these cases the dots can centre away from the true value, so we omit the ratio to that value.`);
       }
       if (panels.some((p) => p.lo.length || p.hi.length)) parts.push(`Estimates beyond ±${num(HI, 1)} are stacked at the ends.`);
       return parts.join(" ");
@@ -476,8 +476,8 @@
         plot.redraw();
         el.refreshTable();
         if (opts.onMethod) opts.onMethod(m);
-      }, { label: "Analysis" }) : null,
-      WB.reducedMotion ? null : h("button", { type: "button", class: "btn", onclick: drop }, "Replay"));
+      }, { label: "Choose an analysis method" }) : null,
+      WB.reducedMotion ? null : h("button", { type: "button", class: "btn", onclick: drop }, "Replay dots"));
 
     el = WB.figure({
       id: "cohort-rain",
@@ -504,7 +504,7 @@
           if (p.counts.failed) rows.push([...lead, "no estimate", ...cls.map(() => "–"), int(p.counts.failed)]);
         }
         return {
-          columns: [...(multi ? ["World"] : []), "Estimate", ...cls.map((k) => ({ label: CLASS[k].split(":")[0], num: true })), { label: "No estimate", num: true }],
+          columns: [...(multi ? ["Scenario"] : []), "Estimate range", ...cls.map((k) => ({ label: CLASS[k], num: true })), { label: "No estimate", num: true }],
           rows,
         };
       },
@@ -535,9 +535,9 @@
     function fillStats() {
       const r = R[state.key];
       stats.replaceChildren(
-        stat("Power", pct(r.power), "share of estimates that reach p < .05"),
-        stat("Exaggeration", `${num(r.exaggeration, 1)}×`, "average size of a significant estimate, over the truth"),
-        stat("Wrong sign", wrongText(r.wrong_sign), "share of significant estimates on the wrong side of zero"));
+        stat("Power", pct(r.power), "chance of a significant result (p < .05)"),
+        stat("Exaggeration", `${num(r.exaggeration, 1)}×`, "mean size of significant estimates divided by the assumed size"),
+        stat("Wrong sign", wrongText(r.wrong_sign), "share of significant results in the wrong direction"));
     }
 
     function draw(width) {
@@ -547,10 +547,10 @@
       // The thresholds stop at the top of the plot, so no label above can be crossed by one. Narrow plots leave the
       // tail names to the legend.
       const items = [
-        { ...beside(x(t), merged ? `assumed truth ${num(t)}, ${narrow ? "as published" : "as large as the published estimate"}` : `${narrow ? "truth" : "assumed truth"} ${num(t)}`, pub > t && !merged ? "end" : "start", width), line: x(t) },
+        { ...beside(x(t), merged ? `assumed value ${num(t)}, ${narrow ? "as published" : "matching the published estimate"}` : `${narrow ? "assumed" : "assumed value"} ${num(t)}`, pub > t && !merged ? "end" : "start", width), line: x(t) },
         merged ? null : { ...beside(x(pub), `${narrow ? "published" : "published estimate"} ${num(pub)}`, pub < t ? "end" : "start", width), line: x(pub) },
-        centred(x(0), `inside ±${num(cut)}: ${narrow ? "not significant" : "cannot reach p < .05"}`, width),
-        narrow ? null : beside(x(-cut), "significant, right sign", "end", width, 400),
+        centred(x(0), `within ±${num(cut)} · ${narrow ? "not significant" : "p ≥ .05"}`, width),
+        narrow ? null : beside(x(-cut), "significant, correct sign", "end", width, 400),
         narrow ? null : beside(x(cut), "significant, wrong sign", "start", width, 400),
       ].filter(Boolean);
       const bandH = placeRows(items) * ROW + 8;
@@ -573,16 +573,16 @@
         s("path", { class: "rd-right", d: curve(cut, HI, true) }),
         s("path", { class: "rd-curve", d: curve(LO, HI, false) }));
       for (const v of [-cut, cut]) svg.append(s("line", { class: "rd-cut-line", x1: x(v), x2: x(v), y1: base, y2: bandH }));
-      WB.axis.x(svg, x, { y: base, ticks: tickValues(width), format: tickText, label: "Standardized estimate a study would report" });
+      WB.axis.x(svg, x, { y: base, ticks: tickValues(width), format: tickText, label: width < 300 ? "Estimated interaction" : "Estimated interaction (standardized)" });
       drawLabels(svg, items, bandH, base);
       const right = r.power * r.wrong_sign, left = r.power - right;
       const region = (a, b, share, what, where) => {
-        const rect = s("rect", { class: "rd-hit", x: x(a), y: bandH, width: x(b) - x(a), height: plotH, role: "img", "aria-label": `${what}: ${pct(share, 1)} of estimates, ${where}` });
+        const rect = s("rect", { class: "rd-hit", x: x(a), y: bandH, width: x(b) - x(a), height: plotH, role: "img", "aria-label": `${what}, ${pct(share, 1)} of estimates, ${where}` });
         return WB.tip.bind(rect, () => WB.tipText(`${share < 0.001 ? pct(share, 2) : pct(share, 1)} of estimates`, what, where));
       };
       svg.append(
-        region(LO, -cut, left, "Significant, right sign", `below ${num(-cut)}`),
-        region(-cut, cut, 1 - r.power, "Cannot reach p < .05", `between ${num(-cut)} and ${num(cut)}`),
+        region(LO, -cut, left, "Significant, correct sign", `below ${num(-cut)}`),
+        region(-cut, cut, 1 - r.power, "Not significant (p ≥ .05)", `between ${num(-cut)} and ${num(cut)}`),
         region(cut, HI, right, "Significant, wrong sign", `above ${num(cut)}`));
       return svg;
     }
@@ -592,20 +592,20 @@
     const titleNode = h("span", {}), deckNode = h("span", {});
     function fillText() {
       const r = R[state.key];
-      titleNode.textContent = `If the true interaction were ${num(Number(state.key))}, a study with the published standard error would reach significance ${pct(r.power)} of the time, and its significant estimates would overstate the truth ${num(r.exaggeration, 1)}-fold on average`;
-      deckNode.textContent = `The estimates such a study would produce: a normal distribution centred on an assumed truth, with the published standard error of ${num(se)} in standardized units. Only estimates beyond ±${num(cut)} reach p < .05.`;
+      titleNode.textContent = `If the true interaction were ${num(Number(state.key))}, ${pct(r.power)} of studies would find a significant result. Significant estimates would average ${num(r.exaggeration, 1)} times the true size`;
+      deckNode.textContent = `The curve shows how estimates would vary if we repeated the study with the published standard error of ${num(se)} in standardized units. The centre marks the assumed interaction. Only the two tails beyond ±${num(cut)} reach p < .05. Their combined area gives the power.`;
     }
     fillStats();
     fillText();
     const controls = opts.controls === false ? null : h("div", { class: "rd-controls" },
-      h("span", { class: "rd-control-label", "aria-hidden": "true" }, "Assumed true interaction"),
+      h("span", { class: "rd-control-label", "aria-hidden": "true" }, "Assumed interaction"),
       WB.segmented(keys.map((k) => [k, num(Number(k))]), state.key, (k) => {
         state.key = k;
         fillStats();
         fillText();
         plot.redraw();
         if (opts.onTruth) opts.onTruth(k);
-      }, { label: "Assumed true interaction" }));
+      }, { label: "Choose an assumed interaction" }));
     return WB.figure({
       id: "retrodesign",
       basis: "published",
@@ -614,13 +614,13 @@
       controls,
       body,
       legend: WB.legend([
-        { label: "Significant, right sign", color: "var(--series-1)", shape: "rect" },
+        { label: "Significant, correct sign", color: "var(--series-1)", shape: "rect" },
         { label: "Significant, wrong sign", color: "var(--series-2)", shape: "rect" },
-        { label: "Cannot reach p < .05", color: "var(--neutral-mark)", shape: "rect" },
+        { label: "Not significant (p ≥ .05)", color: "var(--neutral-mark)", shape: "rect" },
       ]),
-      note: h("span", {}, `The true effect sizes are assumptions, not estimates. Design analysis after Gelman and Carlin, as in the audit: power, the average exaggeration of a significant estimate (Type M) and the share of significant estimates with the wrong sign (Type S), for a normally distributed estimate. The published estimate is ${num(pub)}. `, WB.cite("C-AUD-04"), " ", WB.cite("C-INT-06")),
+      note: h("span", {}, `The published estimate was ${num(pub)}. The choices here are assumptions about the true interaction. This calculation follows Gelman and Carlin and assumes a normal distribution of estimates. Among significant results, Type M describes how much the size is exaggerated on average. Type S is the chance of getting the direction wrong. `, WB.cite("C-AUD-04"), " ", WB.cite("C-INT-06")),
       table: () => ({
-        columns: ["Assumed truth", { label: "Power", num: true }, { label: "Exaggeration", num: true }, { label: "Wrong sign", num: true }],
+        columns: ["Assumed interaction", { label: "Power", num: true }, { label: "Mean exaggeration", num: true }, { label: "Wrong sign if significant", num: true }],
         rows: keys.map((k) => [num(Number(k)), pct(R[k].power), `${num(R[k].exaggeration, 1)}×`, wrongText(R[k].wrong_sign)]),
       }),
     });

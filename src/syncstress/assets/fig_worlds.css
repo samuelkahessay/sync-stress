@@ -24,10 +24,10 @@
 .wf-inline-legend { margin-top: 6px; }
 
 /* ------------------------------------------------------------- matrix */
-.wf-matrix-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+.wf-matrix-scroll { position: relative; overflow-x: auto; overscroll-behavior-x: contain; }
 .wf-matrix { width: 100%; min-width: 860px; table-layout: fixed; border-collapse: separate; border-spacing: 0; font: 13px/1.3 var(--font-sans); }
 .wf-matrix th, .wf-matrix td { border-bottom: 0; background: none; padding: 0; vertical-align: middle; }
-.wf-matrix thead th { font: 600 12.5px/1.3 var(--font-sans); color: var(--text-secondary); text-align: center; vertical-align: bottom;
+.wf-matrix thead th { overflow-wrap: anywhere; font: 600 12.5px/1.3 var(--font-sans); color: var(--text-secondary); text-align: center; vertical-align: bottom;
   padding: 0 4px 8px; border-bottom: 1px solid var(--rule-strong); cursor: help; }
 .wf-matrix thead th.wf-world-head { text-align: left; padding-left: 10px; cursor: default; }
 .wf-matrix .wf-world { width: 35%; position: sticky; left: 0; z-index: 1; background: var(--surface-1); text-align: left; }

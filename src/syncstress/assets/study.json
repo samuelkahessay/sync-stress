@@ -1,0 +1,179 @@
+{
+  "scenarios": {
+    "published_signal": [
+      "Published design, a small buffering effect",
+      "We built a modest effect into the simulation. When a mother and baby show more synchrony, the link between the mother's symptoms and the child's later difficulties weakens. How often can a short study detect this?"
+    ],
+    "published_as_reported": [
+      "Published design, a large buffering effect",
+      "Suppose the true effect is as large as the estimate in the paper. How close do repeated studies come to that value?"
+    ],
+    "published_null": [
+      "Published design, no buffering",
+      "Synchrony makes no difference to the link between the two scores. How often does each method suggest that it does?"
+    ],
+    "published_related_null": [
+      "Published design, linked scores without buffering",
+      "Mothers with more symptoms tend to show less synchrony with their babies. More synchrony also predicts fewer difficulties in the child. The link between the mother's and child's scores stays the same at every level of synchrony. Can a test tell these patterns apart?"
+    ],
+    "published_hidden_moderator": [
+      "Published design, a hidden factor",
+      "An unmeasured factor changes the strength of the link. It has no connection to either person's heart activity. Children's scores spread out more at higher symptom levels. Does the analysis give synchrony the credit?"
+    ],
+    "published_hidden_moderator_small": [
+      "Published design, a weaker hidden factor",
+      "Something other than synchrony changes the link between the scores. Here the hidden factor has half the strength used in the main example. How often do we see a false alarm?"
+    ],
+    "published_hidden_moderator_large": [
+      "Published design, a stronger hidden factor",
+      "The hidden factor changes the link as much as the paper estimates for synchrony. Synchrony itself has no such effect. How often does a test confuse the two?"
+    ],
+    "published_messy_signal": [
+      "Published design, noisy and missing measurements",
+      "A small buffering effect is present. Symptoms are hard to measure, and the baby's mood affects which parts of the recording we can use. Nearby readings are related and the task affects both people. Child scores cluster at one end of the scale, and some families are more likely to miss follow-up."
+    ],
+    "confounded_null": [
+      "Family circumstances link the scores",
+      "Shared risks, family hardship and one person's view of both scores create a link. In this example, the mother's symptoms have no direct effect on the child and synchrony does not change the link. What do the tests find?"
+    ],
+    "competing_moderator": [
+      "The baby's own heart activity matters",
+      "The baby's average RSA changes the link between scores. Babies with higher average RSA also tend to show more synchrony. What happens when the analysis leaves out the baby's own RSA?"
+    ],
+    "pseudo_synchrony": [
+      "Everyone reacts to the same activity",
+      "All families respond to the same moments in the task. How strongly the baby responds changes the link between scores. Does the pattern persist when we match each baby with a different mother?"
+    ],
+    "proposed_signal": [
+      "Proposed design, a small buffering effect",
+      "Would more pairs and longer recordings help us find a modest effect? Compare the mother's rating with a rating from someone else. The same effect looks smaller on the second person's scale."
+    ],
+    "proposed_primary_signal": [
+      "Proposed design, the smallest effect we aim to detect",
+      "Here we set the target using the score from a second person. Their rating includes measurement error, so the effect on the child's underlying difficulties is larger. How often does the main test detect the effect? How often do all four checks agree?"
+    ],
+    "proposed_null": [
+      "Proposed design, no buffering",
+      "There is no buffering effect. How often does the study incorrectly support buffering, rule out an effect of the target size or leave the question open?"
+    ],
+    "proposed_hidden_moderator": [
+      "Proposed design, a hidden factor",
+      "A longer recording measures synchrony more reliably. Can a hidden factor still fool the analysis when it changes the link between the scores?"
+    ],
+    "proposed_messy_signal": [
+      "Proposed design, noisy and missing measurements",
+      "We repeat the short study's measurement problems with more families and longer recordings. Can we still detect the small buffering effect?"
+    ],
+    "proposed_scale_artifact": [
+      "Proposed design, the scoring scale matters",
+      "Synchrony reduces underlying difficulties by the same amount at every level of maternal symptoms. The questionnaire scores cluster at one end. Can the way we add up answers make the effect look different across symptom levels?"
+    ],
+    "validation_large": [
+      "A large study under ideal conditions",
+      "We set a known effect and give each method plenty of clear measurements. Does each method recover the effect we put in?"
+    ]
+  },
+  "quantities": {
+    "n_enrolled": "Pairs who joined the study",
+    "n_outcome": "Children with a score at age two",
+    "n_epochs": "Time windows in a complete play session",
+    "epds_mean": "Average depression symptom score for mothers (EPDS)",
+    "epds_sd": "Spread of mothers' symptom scores (SD)",
+    "cbcl_mean": "Average score for children's emotional difficulties (CBCL)",
+    "cbcl_sd": "Spread of children's scores (SD)",
+    "r_dep_outcome": "Correlation between mothers' and children's scores",
+    "sync_fixed": "Average synchrony when predicting the baby's RSA",
+    "b_interaction": "Change in the link between scores per unit of synchrony",
+    "se_interaction": "Standard error of that change",
+    "p_interaction": "P value for that change",
+    "b_interaction_mother_model": "Change in the link when predicting the mother's RSA instead",
+    "se_interaction_mother_model": "Standard error when predicting the mother's RSA",
+    "b_dep_main_model": "Link between scores before accounting for an interaction",
+    "b_dep_at_zero_sync": "Link between scores at zero synchrony",
+    "b_sync": "Link between synchrony and the child's score at average maternal symptoms",
+    "se_sync": "Standard error of the synchrony estimate",
+    "sync_variance_table": "Variation in synchrony across pairs in the model with an interaction",
+    "se_sync_variance_main_model": "Standard error of that variation in the model without an interaction",
+    "p_sync_variance_main_model": "P value for variation across pairs without an interaction",
+    "between_var_infant": "Variation across babies in estimated starting RSA",
+    "between_var_mother": "Variation across mothers in estimated starting RSA",
+    "icc_infant": "Share of variation in baby RSA due to differences between babies",
+    "icc_mother": "Share of variation in mother RSA due to differences between mothers",
+    "sync_low": "Low synchrony, one SD below average",
+    "sync_mid": "Average synchrony",
+    "sync_high": "High synchrony, one SD above average",
+    "slope_low": "Change in child score per symptom point at low synchrony",
+    "slope_mid": "Change in child score per symptom point at average synchrony",
+    "slope_high": "Change in child score per symptom point at high synchrony",
+    "factor_score_min": "Lowest estimated synchrony score for a pair",
+    "factor_score_max": "Highest estimated synchrony score for a pair",
+    "n_exposure": "Mothers with a symptom score at six months",
+    "n_incomplete_rsa": "Pairs missing some heart measurements",
+    "sync_variance_mother_model": "Variation in synchrony when predicting the mother's RSA",
+    "p_sync_variance_interaction_model": "P value for variation across pairs with an interaction",
+    "johnson_neyman_bound": "Upper cutoff where the link changes statistical significance",
+    "johnson_neyman_bound_in_sd": "Distance from average synchrony to that cutoff, in SDs"
+  },
+  "checks": {
+    "Simple slopes recomputed from Table 2": [
+      "How much does the child's score change per symptom point?",
+      "We calculated the slope of each line at low, average and high synchrony. Small differences are expected because the paper rounds the numbers."
+    ],
+    "Wald z and p for the interaction": [
+      "Does the reported interaction pass the same statistical test?",
+      "We divided the estimated interaction by its standard error to get a z score. We then checked how often a result at least that far from zero would occur in either direction if the true interaction were zero."
+    ],
+    "SD of latent synchrony, four readings": [
+      "How much does synchrony vary across pairs?",
+      "Four parts of the paper give slightly different estimates of the standard deviation (SD). We use the first for planning. Rounding alone can change the estimate."
+    ],
+    "Standardized interaction": [
+      "How big is the change on a common scale?",
+      "We put the mother's symptoms, synchrony and the child's score in units of their own SDs. Assuming a different spread in synchrony changes the answer. The standard error treats all three SDs as known."
+    ],
+    "Outcome variance the fitted interaction term would generate": [
+      "How much variation in child scores could the interaction produce?",
+      "We squared the interaction on that common scale. This assumes that symptoms and synchrony are independent and each follows a bell-shaped distribution. The smaller figure uses the end of the confidence interval closest to zero. Only family records could tell us how much the model actually explains."
+    ],
+    "The second reported model (mother RSA on infant RSA)": [
+      "What if we predict the mother's RSA instead?",
+      "The researchers also reversed the roles of mother and baby. Both analyses use the same families, so this gives a second view of one study."
+    ],
+    "Within-person RSA variance, a proxy": [
+      "How much does each person's RSA change during play?",
+      "We used differences between people to estimate variation within each person. The paper uses different models for these inputs. The baby estimate also includes some variation that the model can explain."
+    ],
+    "Reliability of one dyad's synchrony score at 12 epochs: a planning estimate": [
+      "How reliable is one pair's score after three minutes?",
+      "We compared differences between pairs with the noise in a short recording. We gave more weight to precise scores. This assumes complete recordings, independent windows and equally noisy readings. Only the original data could tell us the actual reliability."
+    ],
+    "A separate rough heuristic: the range of the published factor scores": [
+      "What does the range of scores suggest?",
+      "We compared the distance between the lowest and highest scores with the range expected in a bell-shaped distribution. This estimate assumes equal precision and may be too high if the scores also use information about the child at age two."
+    ],
+    "Check of the arithmetic by simulation": [
+      "Does a simulation give similar reliability?",
+      "We used the same assumptions in a simulation. Agreement checks the calculation. It cannot tell us whether the assumptions fit real families."
+    ],
+    "Design analysis at the published standard error": [
+      "How often would a study detect each effect?",
+      "We tried three possible effects using the uncertainty in the paper. Power means the chance of a statistically significant result. Among significant results, we checked how large estimates looked and how often they pointed the wrong way."
+    ],
+    "Smallest standardized estimate that reaches p < .05 at the published SE": [
+      "How large must an estimate look to pass the test?",
+      "For this two-sided test, multiply the published standard error on the common scale by 1.96. We compare sizes here, ignoring the plus or minus sign."
+    ],
+    "Epochs needed for a reliable dyad-level score": [
+      "How much play would we need to record?",
+      "We calculated how many independent time windows would reach each reliability target. Real recordings may have fewer usable windows."
+    ],
+    "Dyads needed for 80% power at a true interaction of -0.15": [
+      "How many pairs would give us an 80% chance of detecting a modest effect?",
+      "We compared a short and a long recording. We allowed for families missing follow-up and used a method that predicts the average child score. The numbers depend on the assumed reliability."
+    ],
+    "Outcome variance the fitted model attributes to unobserved synchrony, by EPDS level": [
+      "Do child scores vary more at some symptom levels?",
+      "The paper's model predicts a U-shaped pattern. The contribution of synchrony to the spread of child scores is smallest near the average symptom score. With relatively few follow-up scores, checking this prediction would be difficult."
+    ]
+  }
+}

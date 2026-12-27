@@ -6,8 +6,8 @@ authors:
   - family-names: Kahessay
     given-names: Samuel
 license: MIT
-repository-code: "https://github.com/samuelkahessay/syncstress"
-url: "https://samuelkahessay.github.io/syncstress/"
+repository-code: "https://github.com/samuelkahessay/sync-stress"
+url: "https://samuelkahessay.github.io/sync-stress/"
 version: 0.1.0
 date-released: 2026-12-20
 abstract: >-

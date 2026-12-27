@@ -171,7 +171,7 @@ def main() -> None:
     an.set_defaults(func=cmd_analyze)
     rep = sub.add_parser("report", help="regenerate docs/results.md and the headline blocks from results/")
     rep.set_defaults(func=cmd_report)
-    build = sub.add_parser("build", help="assemble workbench/index.html from evidence/, docs/ and results/")
+    build = sub.add_parser("build", help="assemble workbench/index.html from student guides, evidence and results")
     build.set_defaults(func=cmd_build)
     args = parser.parse_args()
     args.func(args)

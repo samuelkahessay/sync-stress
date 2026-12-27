@@ -79,7 +79,7 @@
     function describe(c) {
       const srcs = (c.sources || []).map((id) => DATA.sources[id]).filter(Boolean);
       const cited = srcs.length ? shortCitation(srcs[0]) + (srcs.length > 1 ? `, and ${srcs.length - 1} more` : "") : null;
-      return WB.tipText(`${c.id}: ${KIND[c.kind]}`, clip(c.statement, 160), cited);
+      return WB.tipText(`${c.id} · ${KIND[c.kind]}`, clip(c.statement, 160), cited);
     }
 
     // Roving tabindex: one tab stop per row; arrows move along the row and between rows.
@@ -118,7 +118,7 @@
     function markButton(c, r) {
       const b = h("button", {
         type: "button", class: "ev-mark", tabindex: -1, "data-claim": c.id, "data-stance": c.stance, "data-kind": c.kind,
-        "aria-label": `${c.id}, ${KIND[c.kind]}, ${STANCE[c.stance]}`,
+        "aria-label": `Open claim ${c.id}, ${KIND[c.kind]}, ${STANCE[c.stance]}`,
         onclick: (e) => {
           // The kit's document handler closes the drawer on any click outside it, so this click stops here.
           e.stopPropagation();
@@ -136,7 +136,7 @@
       // Visual order, left to right: supports from the far end inward, then context, then challenges outward.
       rowMarks[r] = [...zones.supports.slice().reverse(), ...zones.context, ...zones.challenges];
       if (rowMarks[r].length) rowMarks[r][0].tabIndex = 0;
-      const counts = STANCES.map((st) => `${int(row[st].length)} ${SHORT_STANCE[st].toLowerCase()}`).join(", ");
+      const counts = STANCES.map((st) => `${SHORT_STANCE[st]}, ${int(row[st].length)}`).join(", ");
       const label = h("button", { type: "button", class: "ev-node", "aria-pressed": "false", onclick: () => {
         if (state.onNode) state.onNode(n.id);
         else el.update({ node: state.node === n.id ? null : n.id });
@@ -168,14 +168,14 @@
     const el = WB.figure({
       id: "claim-map",
       basis: "evidence",
-      title: `${int(DATA.claims.length)} claims in the evidence base: ${int(claimsBy("stance", "supports"))} support the buffering reading, ${int(claimsBy("stance", "challenges"))} challenge it, ${int(claimsBy("stance", "context"))} are context`,
-      deck: `Rows are the published hypothesis, ${alternatives.length} alternatives (${alternatives[0].id} to ${alternatives[alternatives.length - 1].id}) and ${others} further topics. ` +
-        `A claim appears once in each row it bears on, ${int(marksTotal)} marks in all. A mark is a claim, not a weight of evidence: the map shows where the argument is contested, not a vote.`,
+      title: "Does synchrony weaken the link between a mother's depression symptoms and her child's emotional difficulties?",
+      deck: `Of ${int(DATA.claims.length)} claims, ${int(claimsBy("stance", "supports"))} support this buffering hypothesis, ${int(claimsBy("stance", "challenges"))} challenge it and ${int(claimsBy("stance", "context"))} give context. ` +
+        `Read across each row to explore the published hypothesis, ${alternatives.length} alternatives (${alternatives[0].id} to ${alternatives[alternatives.length - 1].id}) and ${others} other topics. Use the arrow keys to move between marks. Select one to read the claim and check its sources.`,
       body: map,
       legend,
-      note: `“Supports” and “challenges” are relative to the published buffering reading, as recorded in the evidence base. ` +
-        `${int(matched)} of ${int(findings.length)} published findings carry a quote matched verbatim against the fetched record` + (DATA.checked_at ? `, checked ${DATA.checked_at}` : "") +
-        `. Inferences and search gaps are labelled and never quoted. Select a mark to read the claim and its source; arrow keys move between marks.`,
+      note: `Colour shows how each claim relates to buffering. Shape distinguishes findings, interpretations and gaps in the search. Claims repeat across topics, giving ${int(marksTotal)} marks. A claim carries the same mark regardless of how strong the evidence is. ` +
+        `For ${int(matched)} of ${int(findings.length)} published findings, the quoted text matched the source record exactly` + (DATA.checked_at ? ` when checked on ${DATA.checked_at}` : "") +
+        `. Interpretations and search gaps have no quotations.`,
       table: () => {
         const totals = KINDS.map(() => 0), out = [];
         for (const n of nodes) for (const st of STANCES) {
@@ -183,7 +183,7 @@
           out.push([n.id, STANCE[st], ...byKind.map(int), int(rows.get(n.id)[st].length)]);
         }
         out.push(["All rows", "All", ...totals.map(int), int(marksTotal)]);
-        return { columns: ["Row", "Stance", ...KINDS.map((k) => KIND[k]), "Marks"], rows: out };
+        return { columns: ["Topic", "Relation to buffering", ...KINDS.map((k) => KIND[k]), "Marks"], rows: out };
       },
     });
 
@@ -209,7 +209,7 @@
 
   WB.register("published-fan", () => {
     const { published: P, derived: D } = audit();
-    const names = [`${MINUS}1 SD synchrony`, "mean synchrony", "+1 SD synchrony"];
+    const names = [`Low synchrony (${MINUS}1 SD)`, "Mean synchrony", "High synchrony (+1 SD)"];
     const short = [`${MINUS}1 SD`, "mean", "+1 SD"];
     const levels = P.sync_levels.map((sync, i) => ({ sync, slope: P.simple_slopes[i], name: names[i], short: short[i], color: `var(--seq-blue-${2 + 2 * i})` }));
     const slopeAt = (sync) => P.b_dep_at_zero_sync + P.b_interaction * sync;
@@ -222,14 +222,14 @@
     function fan(width) {
       // Wide panels name each line at its end on two lines; narrow ones keep one short line, still outside the plot.
       const wide = width >= 420;
-      const ends = levels.map((l) => (wide ? [`slope ${num(l.slope)}`, `${l.short}, synchrony ${num(l.sync)}`] : [`${l.short}: ${num(l.slope)}`]));
+      const ends = levels.map((l) => (wide ? [`slope ${num(l.slope)}`, `${l.short}, synchrony ${num(l.sync)}`] : [`${l.short} · ${num(l.slope)}`]));
       const right = Math.ceil(Math.max(...ends.flat().map((t) => WB.measure(t, 12, 600)))) + 14;
       const f = WB.plot(width, panelHeight(width), { l: 44, r: right, t: 34, b: 52 });
       const ys = levels.flatMap((l) => [diff(l.slope, e0), diff(l.slope, e1)]);
       const x = WB.scale.linear(e0, e1, f.x0, f.x1);
       const y = WB.scale.linear(Math.min(...ys) * 1.08, Math.max(...ys) * 1.08, f.y0, f.y1);
-      WB.axis.y(f.svg, y, { x: f.x0, right: f.x1, ticks: 5, format: (t) => num(t, 0), label: "Predicted difference in internalizing (CBCL points)" });
-      const xLabel = ["Maternal depressive symptoms at 6 months (EPDS)", "Maternal depressive symptoms (EPDS)"].find((t) => WB.measure(t) <= f.x1 - f.x0 + 40) || "EPDS";
+      WB.axis.y(f.svg, y, { x: f.x0, right: f.x1, ticks: 5, format: (t) => num(t, 0), label: "Predicted difference in CBCL points" });
+      const xLabel = ["Mother's EPDS score at 6 months", "Mother's EPDS score"].find((t) => WB.measure(t) <= f.x1 - f.x0 + 40) || "EPDS";
       WB.axis.x(f.svg, x, { y: f.y0, ticks: 5, format: (t) => num(t, 0), label: xLabel });
       f.svg.append(s("line", { class: "baseline", x1: f.x0, x2: f.x1, y1: y(0), y2: y(0) }));
       levels.forEach((l, i) => {
@@ -240,9 +240,9 @@
         if (wide) f.svg.append(s("text", { class: "halo", x: x(e1) + 10, y: yEnd + 15 }, ends[i][1]));
       });
       f.svg.append(s("circle", { class: "ring-dot", cx: x(P.epds_mean), cy: y(0), r: 4 }));
-      crosshair(f, x, (epds) => WB.tipText(`EPDS ${num(epds, 1)}`, ...levels.map((l) => `${l.name}: ${num(diff(l.slope, epds), 1)} CBCL points`), `relative to EPDS ${num(P.epds_mean)}, the sample mean`));
+      crosshair(f, x, (epds) => WB.tipText(`EPDS ${num(epds, 1)}`, ...levels.map((l) => `${l.name} · ${num(diff(l.slope, epds), 1)} CBCL points`), `Compared with the mean EPDS score of ${num(P.epds_mean)}`));
       f.svg.setAttribute("role", "img");
-      f.svg.setAttribute("aria-label", `Three straight lines through the sample mean EPDS, with the reported simple slopes ${levels.map((l) => `${num(l.slope)} at ${l.name}`).join(", ")}.`);
+      f.svg.setAttribute("aria-label", `All three lines cross zero at the mean EPDS score. Each extra EPDS point corresponds to the following differences in CBCL points. ${levels.map((l) => `${l.name}, ${num(l.slope)}`).join(". ")}.`);
       return f.svg;
     }
 
@@ -251,39 +251,39 @@
       const vals = [slopeAt(s0), slopeAt(s1), ...levels.map((l) => l.slope)];
       const x = WB.scale.linear(s0, s1, f.x0, f.x1);
       const y = WB.scale.linear(Math.min(...vals) - 0.45, Math.max(...vals) + 0.25, f.y0, f.y1);
-      WB.axis.y(f.svg, y, { x: f.x0, right: f.x1, ticks: 5, format: (t) => num(t, 1), label: "Simple slope (CBCL points per EPDS point)" });
-      WB.axis.x(f.svg, x, { y: f.y0, ticks: width < 420 ? 4 : 6, format: (t) => num(t, 2), label: "RSA synchrony" });
+      WB.axis.y(f.svg, y, { x: f.x0, right: f.x1, ticks: 5, format: (t) => num(t, 1), label: "Slope in CBCL points per EPDS point" });
+      WB.axis.x(f.svg, x, { y: f.y0, ticks: width < 420 ? 4 : 6, format: (t) => num(t, 2), label: "Mother and infant RSA synchrony" });
       f.svg.append(s("line", { class: "baseline", x1: f.x0, x2: f.x1, y1: y(0), y2: y(0) }));
       // The range of the published factor scores, as a bar just above the axis.
       const barY = f.y0 - 12, bx = x(P.johnson_neyman_bound);
-      const rangeLabel = [`published factor scores, ${num(fsMin)} to ${num(fsMax)}`, `factor scores, ${num(fsMin)} to ${num(fsMax)}`]
-        .find((t) => x(fsMin) + WB.measure(t) < bx - 8) || "factor scores";
+      const rangeLabel = [`estimated synchrony scores, ${num(fsMin)} to ${num(fsMax)}`, `scores, ${num(fsMin)} to ${num(fsMax)}`]
+        .find((t) => x(fsMin) + WB.measure(t) < bx - 8) || "scores";
       f.svg.append(s("rect", { class: "ev-range", x: x(fsMin), y: barY - 4, width: x(fsMax) - x(fsMin), height: 8, rx: 4 }),
         s("text", { class: "halo", x: x(fsMin), y: barY - 10 }, rangeLabel));
       // The region-of-significance bound, in the paper's own terms only.
       f.svg.append(s("g", { class: "ref-line" }, s("line", { x1: bx, x2: bx, y1: f.y0, y2: f.y1 }),
-        s("text", { class: "halo", x: bx - 6, y: f.y1 + 10, "text-anchor": "end" }, "reported region of significance"),
+        s("text", { class: "halo", x: bx - 6, y: f.y1 + 10, "text-anchor": "end" }, "reported significance cutoff"),
         s("text", { class: "halo", x: bx - 6, y: f.y1 + 25, "text-anchor": "end" }, `synchrony > ${num(P.johnson_neyman_bound)} (${num(P.johnson_neyman_bound_in_sd)} SD)`)));
       f.svg.append(s("line", { class: "series-line ev-ink-line", x1: x(s0), y1: y(slopeAt(s0)), x2: x(s1), y2: y(slopeAt(s1)) }));
       levels.forEach((l) => {
         const dot = s("circle", { class: "end-dot", cx: x(l.sync), cy: y(l.slope), r: 5, fill: l.color });
-        WB.tip.bind(dot, () => WB.tipText(`Reported slope ${num(l.slope)}`, `${l.name}, ${num(l.sync)}`, `The line gives ${num(slopeAt(l.sync))}`));
+        WB.tip.bind(dot, () => WB.tipText(`Reported slope ${num(l.slope)}`, `${l.name}, ${num(l.sync)}`, `Slope from Table 2, ${num(slopeAt(l.sync))}`));
         // The line falls to the right, so above-right and below-left of a point are clear of it. Above-right is used
         // unless it would reach the bound's two-line label at the top of the plot or the bound's line.
         const above = y(l.slope) - 21 > f.y1 + 30 && x(l.sync) + 9 + WB.measure(l.short) < bx - 6;
         f.svg.append(dot, s("text", { class: "halo", x: x(l.sync) + (above ? 9 : -9), y: y(l.slope) + (above ? -9 : 17), "text-anchor": above ? "start" : "end" }, l.short));
       });
-      crosshair(f, x, (sync) => WB.tipText(`Slope ${num(slopeAt(sync))}`, `synchrony ${num(sync, 3)}`, `${num(P.b_dep_at_zero_sync)} ${MINUS} ${num(Math.abs(P.b_interaction))} × synchrony`));
+      crosshair(f, x, (sync) => WB.tipText(`${num(slopeAt(sync))} CBCL points per EPDS point`, `Synchrony ${num(sync, 3)}`, `${num(P.b_dep_at_zero_sync)} ${MINUS} ${num(Math.abs(P.b_interaction))} × synchrony`));
       f.svg.setAttribute("role", "img");
-      f.svg.setAttribute("aria-label", `The simple slope ${num(P.b_dep_at_zero_sync)} ${MINUS} ${num(Math.abs(P.b_interaction))} times synchrony, with the three reported slopes, the range of published factor scores and the reported region-of-significance bound at ${num(P.johnson_neyman_bound)}.`);
+      f.svg.setAttribute("aria-label", `The slope equals ${num(P.b_dep_at_zero_sync)} ${MINUS} ${num(Math.abs(P.b_interaction))} times synchrony. Dots show the reported slopes. The bar spans scores of ${num(fsMin)} to ${num(fsMax)}. The paper gives a significance cutoff of ${num(P.johnson_neyman_bound)}.`);
       return f.svg;
     }
 
     function draw(width) {
       const twoUp = width >= 760, gap = 28, w = twoUp ? Math.floor((width - gap) / 2) : width;
       return h("div", { class: "ev-panels" + (twoUp ? " two-up" : "") },
-        panel("a", "The three reported simple slopes", fan(w)),
-        panel("b", "The simple slope as a line in synchrony", slopeLine(w)));
+        panel("a", "Child scores at three levels of synchrony", fan(w)),
+        panel("b", "How the slope changes with synchrony", slopeLine(w)));
     }
     const body = h("div", { class: "plot" });
     WB.mount(body, draw);
@@ -291,15 +291,15 @@
     return WB.figure({
       id: "published-fan",
       basis: "published",
-      title: `As reported: the slope of child internalizing on maternal symptoms is ${num(lo.slope)} at low synchrony (${lo.short}) and ${num(hi.slope)} at high synchrony (${hi.short})`,
-      deck: `Panel a draws the simple slopes the paper reports at synchrony one SD below the mean, at the mean and one SD above, as differences from a mother at the mean EPDS (${num(P.epds_mean)}). ` +
-        `Panel b draws the slope implied by the Table 2 coefficients, ${num(P.b_dep_at_zero_sync)} ${MINUS} ${num(Math.abs(P.b_interaction))} × synchrony.`,
+      title: `The published slope goes from ${num(lo.slope)} at low synchrony (${lo.short}) to ${num(hi.slope)} at high synchrony (${hi.short})`,
+      deck: `In panel a, move right by one point on the mother's depression questionnaire (EPDS) at six months. The slope tells you how much the predicted child score changes. Higher child scores mean more emotional difficulties, such as anxiety. ` +
+        `The lines show average synchrony and one standard deviation (SD) on either side. Panel b gives the slope at any synchrony level using the formula from Table 2, ${num(P.b_dep_at_zero_sync)} ${MINUS} ${num(Math.abs(P.b_interaction))} × synchrony.`,
       body,
-      note: [`Lines show reported slopes only, drawn through the sample mean; intercept differences are not shown. The line in panel b meets the reported slopes within rounding. ` +
-        `The paper reports the region of significance as synchrony > ${num(P.johnson_neyman_bound)} (${num(P.johnson_neyman_bound_in_sd)} SD). Its estimated factor scores ranged from ${num(fsMin)} to ${num(fsMax)}, a range the authors attribute to shrinkage. `,
+      note: [`Panel a sets each line to zero at the mean EPDS score (${num(P.epds_mean)}) so you can compare slopes. The downward slope at high synchrony was not statistically significant. We cannot conclude that more symptoms in the mother predict fewer difficulties in the child. Panel b matches the published values within rounding. ` +
+        `The paper reports statistical significance for synchrony > ${num(P.johnson_neyman_bound)} (${num(P.johnson_neyman_bound_in_sd)} SD). The bar shows the authors' estimated synchrony scores (factor scores), ${num(fsMin)} to ${num(fsMax)}. They attribute the narrow range to shrinkage, which pulls estimates toward the mean. `,
         WB.cite("C-LAN-01"), " ", WB.cite("C-LAN-05")],
       table: () => ({
-        columns: ["Synchrony level", { label: "Synchrony", num: true }, { label: "Reported simple slope", num: true }, { label: "Line from Table 2", num: true }],
+        columns: ["Level", { label: "Synchrony", num: true }, { label: "Published slope", num: true }, { label: "Slope from Table 2", num: true }],
         rows: levels.map((l) => [l.name, num(l.sync), num(l.slope), num(slopeAt(l.sync))]),
       }),
     });
@@ -337,13 +337,13 @@
       const f = WB.plot(width, Math.round(Math.max(260, Math.min(360, width * 0.42))), { l: 44, r: 20, t: 34, b: 68 });
       const x = WB.scale.linear(0, e1, f.x0, f.x1);
       const y = WB.scale.linear(0, Math.max(high.value, total) * 1.1, f.y0, f.y1);
-      WB.axis.y(f.svg, y, { x: f.x0, right: f.x1, ticks: 5, format: (t) => num(t, 0), label: width < 460 ? "Variance from synchrony (CBCL points²)" : "Outcome variance attributed to unobserved synchrony (CBCL points²)" });
+      WB.axis.y(f.svg, y, { x: f.x0, right: f.x1, ticks: 5, format: (t) => num(t, 0), label: width < 460 ? "Predicted variance (CBCL points²)" : "Predicted variance due to synchrony (CBCL points²)" });
       for (const p of points) if (Math.abs(sdFrom(p.epds)) <= 1 + 1e-9) f.svg.append(s("line", { class: "grid", x1: x(p.epds), x2: x(p.epds), y1: f.y0, y2: f.y1 }));
       WB.axis.x(f.svg, x, { y: f.y0, ticks: points.map((p) => p.epds), format: (t) => (t === 0 ? "0" : num(t, 2)) });
       const axisG = f.svg.lastChild;
       for (const p of points) if (!p.key.startsWith("EPDS")) axisG.append(s("text", { class: "ev-sublabel", x: x(p.epds), y: f.y0 + 33, "text-anchor": p.epds === e1 ? "end" : "middle" }, levelName(p.key)));
-      axisG.append(s("text", { class: "axis-label", x: (f.x0 + f.x1) / 2, y: f.y0 + 54, "text-anchor": "middle" }, "Maternal depressive symptoms at 6 months (EPDS)"));
-      WB.refLine(f.svg, { y, at: total, from: f.x0, to: f.x1, anchor: "start", label: `total outcome variance ${num(total, 1)}` });
+      axisG.append(s("text", { class: "axis-label", x: (f.x0 + f.x1) / 2, y: f.y0 + 54, "text-anchor": "middle" }, "Mother's EPDS score at 6 months"));
+      WB.refLine(f.svg, { y, at: total, from: f.x0, to: f.x1, anchor: "start", label: `total CBCL variance ${num(total, 1)}` });
       const pts = [];
       for (let i = 0; i <= 240; i += 1) { const e = (e1 * i) / 240; pts.push(`${x(e).toFixed(1)} ${y(curve(e)).toFixed(1)}`); }
       f.svg.append(s("path", { class: "series-line ev-ink-line", d: "M" + pts.join("L") }));
@@ -354,12 +354,12 @@
         const place = p.epds === e1 ? { x: cx - 10, y: cy + 4, a: "end" } : Math.abs(p.epds - bottom) < P.epds_sd / 2 ? { x: cx, y: cy - 10, a: "middle" }
           : p.epds < bottom ? { x: cx + 8, y: cy - 8, a: "start" } : { x: cx - 8, y: cy - 8, a: "end" };
         const dot = s("circle", { class: "ring-dot", cx, cy, r: 5 });
-        WB.tip.bind(dot, () => WB.tipText(`${num(p.value, 2)}, the audit's value`, `EPDS ${num(p.epds, 2)} (${levelName(p.key)})`, `The curve gives ${num(curve(p.epds), 2)}`));
+        WB.tip.bind(dot, () => WB.tipText(`Audit calculation · ${num(p.value, 2)} CBCL points²`, `EPDS ${num(p.epds, 2)} (${levelName(p.key)})`, `Curve · ${num(curve(p.epds), 2)}`));
         f.svg.append(dot, s("text", { class: "strong halo", x: place.x, y: place.y, "text-anchor": place.a }, label));
       }
-      crosshair(f, x, (epds) => WB.tipText(`${num(curve(epds), 1)} attributed to synchrony`, `EPDS ${num(epds, 1)}, ${num(sdFrom(epds), 1)} SD from the mean`, `of a total outcome variance of ${num(total, 1)}`));
+      crosshair(f, x, (epds) => WB.tipText(`${num(curve(epds), 1)} CBCL points² linked to synchrony`, `EPDS ${num(epds, 1)}, ${num(sdFrom(epds), 1)} SD from the mean`, `Overall CBCL variance · ${num(total, 1)}`));
       f.svg.setAttribute("role", "img");
-      f.svg.setAttribute("aria-label", `A U-shaped curve of model-implied outcome variance against EPDS, through the audit's values ${points.map((p) => `${num(p.value, 1)} at ${levelName(p.key)}`).join(", ")}. The table view lists them.`);
+      f.svg.setAttribute("aria-label", `The model predicts a U shape for the part of child score variance linked to synchrony. The calculated values are ${points.map((p) => `${num(p.value, 1)} at ${levelName(p.key)}`).join(", ")}. See the table for exact EPDS scores.`);
       return f.svg;
     }
     const body = h("div", { class: "plot" });
@@ -367,17 +367,17 @@
     return WB.figure({
       id: "variance-u",
       basis: "published",
-      title: `Model-implied, not observed: the outcome variance the fitted model attributes to unobserved synchrony is ${num(low.value, 1)} at ${at(low)} and ${num(high.value, 1)} at ${at(high)}`,
-      deck: `The curve is (B_sync + B_interaction × (EPDS ${MINUS} mean))² × Var(synchrony) from the published coefficients (B_sync ${num(P.b_sync)}, B_interaction ${num(P.b_interaction)}, synchrony SD ${num(D.sync_sd)}). ` +
-        `Ringed dots are the audit's own ${points.length} values, and the figure checks that the curve passes through them.`,
+      title: "How much variation in children's scores does the model link to synchrony?",
+      deck: `Find a mother's depression score (EPDS) below the curve. The height shows how much variation in children's internalizing scores (CBCL) the model links to unobserved synchrony. The curve forms a U. The predicted variance is ${num(low.value, 1)} at ${at(low)} and ${num(high.value, 1)} at ${at(high)}. ` +
+        `Each of the ${points.length} circles marks a value we calculated from the paper.`,
       body,
-      note: [`Model-implied quantities, not observed ones, and not inconsistencies: a conditional variance above the total at one EPDS level is not a contradiction, because only the average is bounded. ` +
-        `Averaged over EPDS it is ${num(D.variance_component_average, 1)} of a total outcome variance of ${num(total, 1)}. ` +
-        `This is a prediction of the fitted model under normal, independent synchrony, and the existing data could check the U shape. With ${int(P.n_outcome)} outcomes that comparison would be noisy, and a variance pattern of this shape has other possible causes. `,
+      note: [`We used the two estimates in the paper (${num(P.b_sync)} and ${num(P.b_interaction)}) and a synchrony SD of ${num(D.sync_sd)}. We assumed a bell-shaped distribution of synchrony and no connection between synchrony and the mother’s symptom score. ` +
+        `At one EPDS score the prediction can exceed the total CBCL variance. Only the average across EPDS scores has to fit within the total. Here it is ${num(D.variance_component_average, 1)} out of ${num(total, 1)}. ` +
+        `The curve is a prediction. Researchers could check it against the original data, but ${int(P.n_outcome)} child scores leave considerable uncertainty. Other causes could also produce a U shape. `,
         WB.cite("C-AUD-07"), " ", WB.cite("C-AUD-02")],
       table: () => ({
-        caption: `Total outcome variance ${num(total, 1)}; averaged over EPDS ${num(D.variance_component_average, 1)}.`,
-        columns: ["EPDS level", { label: "EPDS", num: true }, { label: "Audit value", num: true }, { label: "Curve", num: true }],
+        caption: `The model links an average of ${num(D.variance_component_average, 1)} CBCL points² to synchrony across EPDS scores. Total variance is ${num(total, 1)} CBCL points².`,
+        columns: ["EPDS level", { label: "EPDS score", num: true }, { label: "Audit variance", num: true }, { label: "Curve variance", num: true }],
         rows: points.map((p) => [levelName(p.key), num(p.epds, 2), num(p.value, 2), num(curve(p.epds), 2)]),
       }),
     });

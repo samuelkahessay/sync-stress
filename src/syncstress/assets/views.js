@@ -15,7 +15,12 @@
   function tile(label, value, note) {
     return h("div", { class: "tile" }, h("div", { class: "tile-label" }, label), h("div", { class: "tile-value" }, value), h("div", { class: "tile-note" }, note));
   }
-  function goto(tab, label) { return h("button", { class: "linkbtn", type: "button", onclick: () => select(tab) }, label); }
+  function goto(tab, label) {
+    return h("button", { class: "linkbtn", type: "button", onclick: () => {
+      select(tab);
+      view.focus({ preventScroll: true });
+    } }, label);
+  }
 
   // A registered figure, numbered when it sits in the overview's sequence.
   function fig(name, opts, number) {
@@ -41,56 +46,58 @@
     const lrt = hid && hid.latent_joint_test_variants && hid.latent_joint_test_variants.p_lrt ? hid.latent_joint_test_variants.p_lrt.rate : null;
     const chk = DATA.optimizer_check ? DATA.optimizer_check.total : null;
     const steps = [
-      step("Three minutes, twelve epochs",
-        [`A dyad's synchrony is one number: the slope linking the infant's RSA to the mother's across up to ${int(PUB.n_epochs)} ${PUB.epoch_seconds}-second epochs of free play. The picture steps through synthetic dyads. No real recording appears anywhere on this page. `, cite("C-LAN-02")],
+      step("What counts as moving together?",
+        [`Lan and colleagues divided three minutes of play into ${int(PUB.n_epochs)} time windows of ${PUB.epoch_seconds} seconds each. Compare the two lines below. When the mother's RSA rises, does the baby's tend to rise too? The researchers used the slope of a line to give each pair a synchrony score. A steeper upward slope means a larger rise in the baby's RSA for the same rise in the mother's. `, cite("C-LAN-02")],
         fig("dyad-trace", {}, 1)),
-      step("The reported finding",
-        ["The paper reports that the association between maternal symptoms and child internalizing weakens as synchrony rises. The figure redraws it from the printed coefficients.",
-          d ? ` Taken at its point estimate, the reported interaction (standardized ${num(d.standardized_interaction)}) accounts for ${pct(d.variance_share)} of the variance in 24-month internalizing (${pct(d.variance_share_lower)} at the end of its interval). ` : " ",
-          cite("C-LAN-01"), " ", cite("C-AUD-02")],
+      step("What did the study find?",
+        ["When their babies were six months old, mothers reported their own symptoms of depression. When the children turned two, mothers rated their emotional difficulties, such as anxiety or withdrawal. Researchers call these internalizing problems. The link between the two scores was weaker in pairs with higher synchrony. ",
+          cite("C-LAN-01"), " ", cite("C-LAN-07"),
+          " Researchers call a change in the strength of a link an interaction. Here, one possible explanation is that synchrony helps protect children. We call this idea buffering. ", goto("published", "Explore the study results")],
         fig("published-fan", {}, 2)),
-      d ? step("How well three minutes measures a dyad",
-        [`A planning estimate of the reliability of a dyad's score from twelve ${PUB.epoch_seconds}-second epochs is ${d.reliability_score.toFixed(2)}. It is not a value the paper identifies. Other readings of the same tables give ${d.reliability_range[0].toFixed(2)} to ${d.reliability_range[1].toFixed(2)}. On the planning inputs, reaching 0.5 takes about ${d.epochs_for_half} epochs, ${Math.round(minutesOf(d.epochs_for_half, PUB))} minutes. `, cite("C-AUD-03"), " ", goto("published", "See the arithmetic")],
+      d ? step("Would a longer recording help?",
+        [`A baby might look away just as the recording starts. With so few time windows, a brief change can shift a pair's score. Reliability tells us how much of the variation in scores reflects differences between pairs. Our estimate is ${d.reliability_score.toFixed(2)} on a scale of 0 to 1. Other reasonable assumptions give ${d.reliability_range[0].toFixed(2)} to ${d.reliability_range[1].toFixed(2)}. The paper did not measure this directly. Try extending the recording to about ${Math.round(minutesOf(d.epochs_for_half, PUB))} minutes. `, cite("C-AUD-03")],
         fig("reliability-cloud", {}, 3)) : null,
-      sig && prop ? step("What the published design returns when the truth is known",
-        [`Suppose synchrony truly buffered, with a standardized interaction of ${num(sig.target_interaction)}. Each dot is one synthetic cohort analysed with this project's fit of the published model class. An idealized version of the published design detects the effect in ${pct(sig.methods.latent_joint.reject.rate)} of cohorts. The estimates that reach significance have a median size of ${num(sig.methods.latent_joint.median_significant_abs)}, and ${pct(sig.methods.latent_joint.wrong_sign.rate)} of them have the wrong sign. `, goto("stress", "See every synthetic world")],
+      sig && prop ? step("How often would we spot a real pattern?",
+        [`In a simulation, we can choose the answer in advance. We set a modest buffering effect of ${num(sig.target_interaction)} on a common scale. The minus sign means the link weakens as synchrony increases. We count a result as statistically significant when it passes a test for how surprising it would be if the interaction were zero. The joint model estimates synchrony and the child's score together. Our version found a significant interaction in ${pct(sig.methods.latent_joint.reject.rate, 1)} of the simulated studies. Among those results, ${pct(sig.methods.latent_joint.wrong_sign.rate)} pointed in the wrong direction. `, goto("stress", "Compare the simulations")],
         fig("cohort-rain", { scenario: "published_signal", compare: "proposed_signal", method: "latent_joint", controls: true }, 4)) : null,
-      hid ? step("A moderator that is not synchrony",
-        [`Now make synchrony inert, and let an unmeasured factor of strength ${num(hid.params.effect_hidden_moderator_interaction)} moderate the association. The latent model's Wald test credits synchrony in ${pct(hid.methods.latent_joint.reject.rate)} of cohorts (nominal 5%)` + (lrt != null ? `, and its likelihood-ratio test in ${pct(lrt)}` : "") + `. The mean-structure-only estimate does so in ${pct(hid.methods.calibrated_two_stage.reject.rate)}, with a standard error that is conservative at twelve epochs. `, cite("C-AUD-08")],
+      hid ? step("Could something else explain the pattern?",
+        [`Here, a hidden factor changes the link between the scores. Synchrony plays no part. Even so, the main test in the joint model flagged synchrony in ${pct(hid.methods.latent_joint.reject.rate, 1)} of simulated studies. A test working as intended would give about 5% false alarms.`,
+          lrt != null ? ` A different test of the same model flagged it in ${pct(lrt, 1)}. That test also gives extra false alarms without a hidden factor.` : "",
+          ` A method that predicts only the average child score flagged it in ${pct(hid.methods.calibrated_two_stage.reject.rate, 1)}. It tends to overestimate uncertainty with short recordings. `, cite("C-AUD-08")],
         fig("hidden-dose", {}, 5)) : null,
-      step("Two controls, two impostors",
-        ["The proposed design carries two falsification tests. One lets each partner's own RSA level moderate the association. The other pairs every infant with another dyad's mother. Each catches a different impostor. ", goto("design", "See the causal design")],
+      step("Does it matter who plays together?",
+        ["Imagine matching each baby's recording with a different mother's. If the link stays just as strong, the play activity itself might explain it. A second check asks whether one person's usual RSA level explains the pattern. ", goto("design", "See how a new study could test these ideas")],
         fig("impostors", {}, 6)),
-      prop ? step("A design that could tell",
-        [`A design with ${int(prop.params.n_dyads)} dyads and ${num(minutesOf(prop.params.n_epochs, PRO), 0)} minutes of epochs detects the same ${num(prop.target_interaction)} in ${pct(prop.methods.calibrated_two_stage.reject.rate)} of synthetic cohorts, with estimates centred on ${num(prop.methods.calibrated_two_stage.mean)}. The map gives the planning formula's power for any number of dyads and any recording length. `, goto("calculator", "Open the design calculator")],
+      prop ? step("What if we had more time and more families?",
+        [`We simulated a study with ${int(prop.params.n_dyads)} pairs and ${num(minutesOf(prop.params.n_epochs, PRO), 0)} minutes of play per pair. Using mothers' ratings, the average score model detected the modest interaction in ${pct(prop.methods.calibrated_two_stage.reject.rate)} of simulated studies. Its average estimate was ${num(prop.methods.calibrated_two_stage.mean)}. The chance of detecting a real effect is called statistical power. `, goto("calculator", "Try planning your own study")],
         fig("power-landscape", {}, 7)) : null,
-      step("The preregistered rule, run as a whole",
-        ["The study design states in advance what counts as support for the buffering hypothesis and what counts as refutation. Here the whole rule is run on synthetic cohorts, once where synchrony buffers and once where it does not. ", goto("documents", "Read the study design")],
+      step("What would count as convincing evidence?",
+        ["Before looking at results, researchers can agree on a rule for deciding what they mean. Our proposed rule asks whether several checks agree, including a second person's rating of the child. We tested a shorter version of the rule in simulations with and without buffering. Sometimes the evidence is too weak to decide. ", goto("documents", "Read the study guides")],
         fig("decision-rule", {}, 8)),
     ];
     return [
       h("section", { class: "reading" },
-        h("p", { class: "lede" }, "Lan and colleagues (2024) reported that maternal depressive symptoms at 6 months predicted child internalizing at 24 months less strongly in dyads whose RSA moved together during play. This workbench asks whether that interaction is specific to dyadic co-regulation, or is what the measurement and the model would return anyway."),
-        h("p", { class: "prose" }, "It links every claim to a checked source, recomputes what the published numbers imply, states a design with falsification tests, and runs that design on synthetic cohorts where the truth is known. Nothing here shows the published finding is wrong.")),
+        h("p", { class: "lede" }, "A mother and her baby play together. As each breathes in and out, their heart rate speeds up and slows down. What might it mean if these changes follow a similar pattern?"),
+        h("p", { class: "prose" }, "Researchers call the change in heart rate with breathing ", h("strong", {}, "respiratory sinus arrhythmia (RSA)"), ". The size of that change can vary during play. When it rises and falls together in a mother and baby, researchers call that ", h("strong", {}, "RSA synchrony"), ". Their hearts can still beat at different speeds."),
+        h("p", { class: "prose" }, "In a 2024 study, mothers’ depression symptoms were less closely linked to their children’s later emotional difficulties when synchrony was higher. Could synchrony help protect children? Follow the eight figures to explore other explanations. Select a reference like ", cite("C-LAN-01"), " to read the evidence.")),
       ...steps,
-      h("section", {}, h("div", { class: "reading" }, h("h2", {}, "How this was checked"),
-        h("p", { class: "prose" }, "Arithmetic on published summary statistics, and behaviour of analyses on synthetic data. Not findings about real families.")),
+      h("section", {}, h("div", { class: "reading" }, h("h2", {}, "How we checked the evidence"),
+        h("p", { class: "prose" }, "We compared quotes and numbers with the original publications. Finding the right words in a paper still leaves room to disagree about what they mean.")),
         h("div", { class: "tiles" },
-          tile("Sources", int(Object.keys(DATA.sources).length), "each with design, sample and limits"),
-          tile("Quotes matched to their record", `${matched} of ${findings.length}`, "checked " + DATA.checked_at),
-          tile("Published numbers re-read", `${pvOk} of ${pv.length}`, "from the paper's tables and text"),
-          tile("Inferences and gaps, labelled", int(DATA.claims.length - findings.length), "this project's reasoning, never quoted"),
-          tile("Synthetic cohorts simulated", int(cohorts), "no real data anywhere")),
+          tile("Sources", int(Object.keys(DATA.sources).length), "Studies and public records"),
+          tile("Matching quotes", `${matched} of ${findings.length}`, "Checked " + DATA.checked_at),
+          tile("Matching numbers", `${pvOk} of ${pv.length}`, "Checked against the study"),
+          tile("Our interpretations and open questions", int(DATA.claims.length - findings.length), "Listed separately from findings"),
+          tile("Simulated studies", int(cohorts), "Computer-generated examples")),
         h("div", { class: "reading" },
-          chk ? h("p", { class: "prose" }, `The model's likelihood has no maximum unless the outcome's residual variance is bounded below, so it is fitted here with a bound. In ${int(chk.wider_search_best_is_improper)} of ${int(chk.cohorts)} synthetic cohorts at the published design (${pct(chk.wider_search_best_is_improper / chk.cohorts)}) the best solution found was improper: the bound was active, or a solution on the bound fitted as well, so latent synchrony stood in for the outcome's residual. A single optimizer start stopped short of a wider search in ${int(chk.single_start_short_of_wider_search)} cohorts. `, cite("C-AUD-09")) : null,
-          h("p", { class: "prose" }, "One conjecture failed and stays in the record. This project first guessed that a skewed sum-score outcome alone would manufacture the interaction. The simulation did not support it. Neuroimaging was examined and no confirmatory hypothesis is justified. ", cite("C-AUD-06"), " ", cite("C-NEU-11")))),
-      h("section", { class: "reading" }, h("h2", {}, "What this cannot establish"), h("ul", { class: "prose limits" },
-        h("li", {}, "Whether synchrony buffers children. Only real data with a reliable measure can say."),
-        h("li", {}, "That the published estimate is inflated. The arithmetic shows it could be, and how to check."),
-        h("li", {}, "That the authors' software behaves like this project's re-implementation of their model. The two were not compared."),
-        h("li", {}, "Anything causal. Every design here is observational."),
-        h("li", {}, "That any cohort holds the variables needed. Public descriptions were treated as starting points only.")),
-        h("p", {}, goto("documents", "Read the brief, the design and the limits"))),
+          chk ? h("p", { class: "prose" }, `The computer tried several starting points when fitting the joint model. Some attempts ended at different answers. In ${int(chk.wider_search_best_is_improper)} of ${int(chk.cohorts)} simulated studies, the best fit reached or tied a limit we set to prevent an unreliable answer. We counted these cases as having no usable estimate. Starting the search only once missed a better fit in ${int(chk.single_start_short_of_wider_search)} cases. `, cite("C-AUD-09")) : null,
+          h("p", { class: "prose" }, "One of our own predictions failed. We thought that having most child scores near one end of the scale could create a false signal on its own. Our simulation did not support that idea. We also found too little evidence to make a firm prediction about brain scans. ", cite("C-AUD-06"), " ", cite("C-NEU-11")))),
+      h("section", { class: "reading" }, h("h2", {}, "What remains open?"), h("ul", { class: "prose limits" },
+        h("li", {}, "Does synchrony protect children? Observing families cannot establish cause and effect on its own."),
+        h("li", {}, "How accurate was the original estimate? Our simulations cannot show that the published finding was wrong."),
+        h("li", {}, "Would the original software give the same answers? We built our own version of the model and have not compared the two programs."),
+        h("li", {}, "Do existing studies include all the measurements a new test would need? Public descriptions alone cannot tell us.")),
+        h("p", {}, goto("evidence", "Explore the evidence for each explanation"))),
     ];
   }
 
@@ -108,56 +115,67 @@
       const q = filter.text.toLowerCase();
       const shown = DATA.claims.filter((c) => (!filter.node || c.nodes.includes(filter.node)) && (!filter.stance || c.stance === filter.stance) && (!filter.kind || c.kind === filter.kind) &&
         (!q || (c.statement + " " + (c.quote || "") + " " + c.id + " " + (c.sources || []).map((x) => DATA.sources[x] ? DATA.sources[x].citation : "").join(" ")).toLowerCase().includes(q)));
-      reset.replaceChildren(...(filter.node ? [h("button", { class: "btn", type: "button", onclick: () => pickNode(filter.node) }, "Show all rows")] : []));
-      list.replaceChildren(h("p", { class: "sub", "aria-live": "polite" }, `${shown.length} of ${DATA.claims.length} claims` + (filter.node && DATA.nodes[filter.node] ? ` on ${filter.node}: ${DATA.nodes[filter.node].title}` : "")), ...shown.map((c) => h("article", { class: "claim" }, WB.claimBody(c, true))));
+      reset.replaceChildren(...(filter.node ? [h("button", { class: "btn", type: "button", onclick: () => pickNode(filter.node) }, "Clear topic")] : []));
+      list.replaceChildren(h("p", { class: "sub", "aria-live": "polite" }, `${shown.length} of ${DATA.claims.length} entries` + (filter.node && DATA.nodes[filter.node] ? ` for ${filter.node} · ${DATA.nodes[filter.node].title}` : "")), ...shown.map((c) => h("article", { class: "claim" }, WB.claimBody(c, true))));
     }
     map = WB.fig("claim-map", { node: filter.node, onNode: pickNode });
     const sel = (key, options) => h("select", { onchange: (e) => { filter[key] = e.target.value; draw(); } }, options.map(([v, t]) => h("option", { value: v, selected: filter[key] === v }, t)));
     const controls = h("div", { class: "controls" },
-      h("label", {}, "Bearing", sel("stance", [["", "Any"], ["supports", "Supports the buffering reading"], ["challenges", "Challenges it"], ["context", "Context"]])),
-      h("label", {}, "Kind", sel("kind", [["", "Any"], ["finding", "Published finding"], ["inference", "This project's inference"], ["gap", "Not found by search"]])),
-      h("label", {}, "Search", h("input", { type: "search", value: filter.text, placeholder: "author, word, claim id", oninput: (e) => { filter.text = e.target.value; draw(); } })),
+      h("label", {}, "How it relates to buffering", sel("stance", [["", "All views"], ...Object.entries(WB.STANCE)])),
+      h("label", {}, "Type of evidence", sel("kind", [["", "All types"], ...Object.entries(WB.KIND)])),
+      h("label", {}, "Search", h("input", { type: "search", value: filter.text, placeholder: "Author, topic or reference", oninput: (e) => { filter.text = e.target.value; draw(); } })),
       reset);
     draw();
-    return [h("section", {}, h("h2", {}, "Evidence map"),
-      h("p", { class: "sub" }, "One hypothesis and five alternatives, with the claims that bear on each. “Supports” and “challenges” are relative to the published buffering reading. A published finding carries a verbatim quote that was matched against the fetched record. Inferences and search gaps are labelled and never quoted. Select a mark to read its claim, or a row's name to filter the list."),
+    return [h("section", {}, h("h2", {}, "What supports the buffering idea?"),
+      h("p", { class: "prose" }, "When a mother's and baby's breathing-related heart rate changes follow a similar pattern, researchers call it RSA synchrony. Could that synchrony weaken the link between a mother's depression symptoms and her child's later emotional difficulties? This idea is called buffering."),
+      h("p", { class: "sub" }, "The first row shows the buffering idea (H1). The next five offer other explanations. A single study can contribute to several rows, so counting marks cannot settle the question. Choose a mark to read one entry or select a topic to filter the list below. Each published finding includes the authors' exact words."),
       map),
-      h("section", {}, h("h3", {}, "Every claim"), controls, list)];
+      h("section", {}, h("h3", {}, "Find a study or explanation"), controls, list)];
   }
 
   // -------------------------------------------------------- published numbers
   function published() {
-    const where = (w) => w.text ? `Sentence: “${w.text}”` : `${w.table}, row “${w.row}”` + (w.occurrence ? ` (occurrence ${w.occurrence + 1})` : "") + `, column ${w.column}`;
-    const rows = DATA.published.values.map((v) => h("tr", {}, h("td", {}, h("code", {}, v.key)), h("td", { class: "num" }, String(v.value).replace("-", "−")), h("td", {}, where(v.where), v.note ? h("div", { class: "meta" }, v.note) : null),
-      h("td", {}, h("span", { class: v.status === "match" ? "verified" : "unverified" }, v.status === "match" ? "re-read from the record" : v.status))));
-    const STATUS = { consistent: ["ok", "✓ Consistent with the paper"], derived: ["weak", "Derived here"], flag: ["bad", "▲ Worth checking in the data"] };
-    const checks = (DATA.audit ? DATA.audit.checks : []).map((c) => h("tr", {}, h("td", {}, c.label), h("td", {}, c.value), h("td", {}, h("span", { class: "flag " + STATUS[c.status][0] }, STATUS[c.status][1])), h("td", { class: "meta" }, c.how)));
+    const where = (w) => w.text ? `“${w.text}”` : `${w.table}, row “${w.row}”` + (w.occurrence ? ` (entry ${w.occurrence + 1})` : "") + `, column ${w.column}`;
+    const rows = DATA.published.values.map((v) => h("tr", {}, h("th", { scope: "row" }, v.label), h("td", { class: "num" }, String(v.value).replace("-", "−")), h("td", {}, where(v.where)),
+      h("td", {}, h("span", { class: v.status === "match" ? "verified" : "unverified" }, v.status === "match" ? "Matches" : v.status))));
+    const STATUS = { consistent: ["ok", "Matches the paper"], derived: ["weak", "Our calculation"], flag: ["bad", "Needs more data"] };
+    const checks = (DATA.audit ? DATA.audit.checks : []).map((c) => h("tr", {}, h("th", { scope: "row" }, c.label), h("td", {}, c.value), h("td", {}, c.how), h("td", {}, h("span", { class: "flag " + STATUS[c.status][0] }, STATUS[c.status][1]))));
+    const d = DATA.audit && DATA.audit.derived;
+    const paper = DATA.sources[DATA.published.source];
     return [
-      h("section", {}, h("h2", {}, "What the published numbers imply"),
-        h("p", { class: "sub" }, "Computed by this project from summary statistics printed in Lan et al. (2024). None of these is a result the authors reported, and none uses their data. ", cite("C-LAN-01")),
+      h("section", {}, h("h2", {}, "What did the researchers find?"),
+        h("p", { class: "prose" }, `Lan and colleagues enrolled ${int(PUB.n_dyads)} mothers and babies. When the babies were six months old, the team measured how closely each pair's RSA changed together during play. RSA measures how heart rate varies with breathing. At age two, ${int(DATA.published.values.find(v => v.key === "n_outcome").value)} children had a follow-up score. `, cite("C-LAN-03")),
+        h("p", { class: "prose" }, "Among pairs with less synchrony, mothers who reported more depression symptoms also tended to report more emotional difficulties in their children. That link was weaker at higher synchrony. We call this difference an interaction. ", cite("C-LAN-01")),
+        h("p", { class: "sub" }, "We used the numbers in the paper to draw these figures. We did not have the families' individual records."),
         DATA.audit ? WB.fig("published-fan", {}) : null),
-      DATA.audit ? h("section", {}, WB.fig("retrodesign", {})) : null,
-      DATA.audit ? h("section", {}, WB.fig("variance-u", {})) : null,
-      h("section", {}, h("h3", {}, "Every check"),
-        h("div", { class: "table-scroll" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Check"), h("th", {}, "Result"), h("th", {}, "Status"), h("th", {}, "How"))), h("tbody", {}, checks)))),
-      h("section", {}, h("h3", {}, "Inputs, each tied to where it is printed"),
-        h("p", { class: "sub" }, `Source: ${DATA.sources[DATA.published.source].citation} The provenance check re-reads every value from the fetched full text.`),
-        h("div", { class: "table-scroll" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Quantity"), h("th", { class: "num" }, "Value"), h("th", {}, "Where it is printed"), h("th", {}, "Check"))), h("tbody", {}, rows)))),
+      d ? h("section", {}, h("h2", {}, "How big was the difference?"),
+        h("p", { class: "prose" }, `To compare different scales, we measure changes in standard deviations (SDs). One SD describes a typical distance from the average. For every extra SD of synchrony, the estimated link between the scores changed by ${num(d.standardized_interaction)} on this common scale. That means the slope becomes less positive and can even turn negative. `, cite("C-AUD-01")),
+        WB.fig("retrodesign", {})) : null,
+      d ? h("section", {}, h("h2", {}, "What would we expect to see in the child scores?"),
+        h("p", { class: "prose" }, `Under our assumptions, the interaction alone would account for about ${pct(d.variance_share)} of the variation in child scores. At the end of the uncertainty range closest to zero, that falls to ${pct(d.variance_share_lower, 1)}. These are predictions based on the model. We cannot tell how closely the actual scores followed them. `, cite("C-AUD-02")),
+        WB.fig("variance-u", {})) : null,
+      h("section", {}, h("h2", {}, "Check the calculations"),
+        h("p", { class: "sub" }, "The standard error (SE) describes uncertainty in an estimate. A p value asks how often we would see a result at least this extreme if there were no effect and the test's assumptions held. We call a result statistically significant when p is below 0.05. This tells us little about the size of the effect."),
+        h("div", { class: "table-scroll" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Question"), h("th", {}, "Result"), h("th", {}, "How to read it"), h("th", {}, "What we know"))), h("tbody", {}, checks)))),
+      h("section", {}, h("h2", {}, "Find each number in the paper"),
+        h("p", { class: "sub" }, "The Edinburgh Postnatal Depression Scale (EPDS) measures mothers' symptoms. The Child Behavior Checklist (CBCL) includes the child score. The table keeps the paper's original wording so you can find each value."),
+        h("p", { class: "sub" }, h("a", { href: paper.url, rel: "noopener" }, paper.citation)),
+        h("div", { class: "table-scroll" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "What the number means"), h("th", { class: "num" }, "Value"), h("th", {}, "Location or exact wording"), h("th", {}, "Source check"))), h("tbody", {}, rows)))),
     ];
   }
 
   // ------------------------------------------------------------------- design
-  const ROLE = { target: ["series-1", "Path under test"], confounding: ["series-2", "Confounding"], measurement: ["series-3", "Measurement"], selection: ["series-5", "Selection"], bias: ["series-4", "Hidden moderator"] };
+  const ROLE = { target: ["series-1", "Link we want to test"], confounding: ["series-2", "Shared causes"], measurement: ["series-3", "How we measure it"], selection: ["series-5", "Who comes back"], bias: ["series-4", "Hidden factor"] };
   function dagSvg() {
     const W = 1120, colW = 224, rowH = 62, bw = 200, bh = 46, pad = 10;
     const pos = {};
     DATA.dag.nodes.forEach((n) => { pos[n.id] = { x: pad + n.col * colW, y: 34 + n.row * rowH, n }; });
     const H = 34 + (Math.max(...DATA.dag.nodes.map((n) => n.row)) + 1) * rowH;
-    const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: "dag wb-svg", role: "img", "aria-label": "Assumed causal diagram. Every edge is also listed in the table below." });
+    const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: "dag wb-svg", role: "img", "aria-label": "Possible links between family circumstances, symptoms and child scores. The table below explains each arrow." });
     const defs = s("defs", {});
     Object.entries(ROLE).forEach(([role, [token]]) => defs.append(s("marker", { id: "arr-" + role, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, s("path", { d: "M0 0 L10 5 L0 10 z", fill: `var(--${token})` }))));
     svg.append(defs);
-    [[0, "Before birth"], [1, "At 6 months"], [3, "At 24 months"], [4, "Observed at 24 months"]].forEach(([i, w]) => svg.append(s("text", { class: "strong", x: pad + i * colW, y: 16 }, w)));
+    [[0, "Before birth"], [1, "At 6 months"], [3, "At 24 months"], [4, "Recorded at age two"]].forEach(([i, w]) => svg.append(s("text", { class: "strong", x: pad + i * colW, y: 16 }, w)));
     function anchor(a, b) {
       const ax = a.x + bw / 2, ay = a.y + bh / 2, bx = b.x + bw / 2, by = b.y + bh / 2, dx = bx - ax, dy = by - ay;
       const t = Math.min(Math.abs((bw / 2) / (dx || 1e-9)), Math.abs((bh / 2) / (dy || 1e-9)));
@@ -171,7 +189,7 @@
       svg.append(line, hit);
     });
     Object.values(pos).forEach(({ x, y, n }) => {
-      const latent = /latent|unmeasured/.test(n.status);
+      const latent = n.indirect;
       const g = s("g", {}, s("rect", { x, y, width: bw, height: bh, rx: 6, class: "nodebox" + (latent ? " latent" : "") }));
       const words = n.label.split(" "), lines = [""];
       words.forEach((w) => { if ((lines[lines.length - 1] + " " + w).length > 27) lines.push(w); else lines[lines.length - 1] = (lines[lines.length - 1] + " " + w).trim(); });
@@ -189,18 +207,18 @@
       h("td", {}, h("span", { class: "tag" }, r[2])), h("td", {}, r[3]), h("td", {}, e.claims.map((c) => [cite(c), " "]))); });
     const diagram = WB.figure({
       id: "causal-diagram", basis: "assumption",
-      title: "The assumed causal structure: one path under test, and four ways the same interaction could arise without it",
-      deck: DATA.dag.note + " Dashed boxes are latent or unmeasured. The interaction itself cannot be drawn as an arrow; H1 says S changes the size of the D → Y path.",
+      title: "What else could link a mother’s symptoms to her child’s difficulties?",
+      deck: DATA.dag.note + " A dashed box marks something we cannot observe directly or that the study did not measure. Follow the arrow from the mother’s symptoms (D) to the child’s difficulties (Y). The buffering idea predicts a weaker link when synchrony (S) is higher.",
       body: h("div", { class: "table-scroll dag-scroll" }, dagSvg()),
       legend: WB.legend(Object.values(ROLE).map(([token, label]) => ({ label, color: `var(--${token})`, shape: "line" }))),
-      table: () => ({ columns: ["Edge", "From → to", "Role", "Why it is there"], rows: DATA.dag.edges.map(edgeRow) }),
+      table: () => ({ columns: ["Arrow", "Possible link", "Type", "Why it might matter"], rows: DATA.dag.edges.map(edgeRow) }),
     });
     return [
-      h("section", {}, h("h2", {}, "Causal design"),
-        h("p", { class: "sub" }, "What the proposed study assumes, drawn so that each assumption can be argued with. Hover a box or an arrow for its note. Every edge is also listed in the table below."),
+      h("section", {}, h("h2", {}, "How could a new study test buffering?"),
+        h("p", { class: "sub" }, "For example, family stress might affect both a mother and her child. If we measure only their symptoms, we could miss that shared cause. Each arrow shows a possible influence. Hover over a box or arrow for details, or use the table below."),
         diagram),
-      h("section", {}, h("h3", {}, "Every edge, with what supports it"),
-        h("div", { class: "table-scroll" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Edge"), h("th", {}, "From → to"), h("th", {}, "Role"), h("th", {}, "Why it is there"), h("th", {}, "Claims"))), h("tbody", {}, rows)))),
+      h("section", {}, h("h3", {}, "What each arrow means"),
+        h("div", { class: "table-scroll" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Arrow"), h("th", {}, "Possible link"), h("th", {}, "Type"), h("th", {}, "Why it might matter"), h("th", {}, "Evidence"))), h("tbody", {}, rows)))),
       DATA.docs.study_design ? h("section", {}, docHtml(DATA.docs.study_design.html)) : null,
     ];
   }
@@ -208,41 +226,51 @@
   // ------------------------------------------------------------- stress test
   const chosen = { key: "published_signal", method: "latent_joint" };
   function stress() {
-    if (!DATA.scenarios.length) return [h("section", {}, h("h2", {}, "Stress test"), h("p", { class: "sub" }, "No results yet. Run `uv run syncstress run`."))];
+    if (!DATA.scenarios.length) return [h("section", {}, h("h2", {}, "Stress test"), h("p", { class: "sub" }, "Simulation results are not available in this copy."))];
     const detail = h("div", { class: "world-detail", id: "world-detail", tabindex: -1 });
     function drawDetail(animate) {
       if (!WB.scenario(chosen.key)) chosen.key = DATA.scenarios[0].key;
       const sc = WB.scenario(chosen.key);
       if (sc.draws && !sc.draws[chosen.method]) chosen.method = "latent_joint";
-      const methods = Object.entries(sc.methods).map(([k, m]) => h("tr", {}, h("td", {}, h("code", {}, k)), h("td", { class: "num" }, num(m.mean, 3)), h("td", { class: "num" }, num(m.empirical_sd, 3)), h("td", { class: "num" }, num(m.mean_se, 3)),
-        h("td", { class: "num" }, pct(m.reject.rate, 1)), h("td", { class: "num" }, m.coverage ? pct(m.coverage.rate, 0) : "other target"), h("td", { class: "num" }, m.median_significant_abs == null ? "–" : num(m.median_significant_abs)), h("td", { class: "num" }, m.wrong_sign ? pct(m.wrong_sign.rate, 0) : "–"), h("td", { class: "num" }, int(m.failed)), h("td", { class: "num" }, m.failed_reasons ? `${m.failed_reasons.improper} / ${m.failed_reasons.boundary} / ${m.failed_reasons.singular + (m.failed_reasons.not_converged || 0)}` : "–")));
+      const methods = Object.entries(sc.methods).map(([k, m]) => h("tr", {}, h("th", { scope: "row" }, WB.METHOD[k].label), h("td", { class: "num" }, num(m.mean, 3)), h("td", { class: "num" }, num(m.empirical_sd, 3)), h("td", { class: "num" }, num(m.mean_se, 3)),
+        h("td", { class: "num" }, pct(m.reject.rate, 1)), h("td", { class: "num" }, m.coverage ? pct(m.coverage.rate, 0) : "Different target"), h("td", { class: "num" }, m.median_significant_abs == null ? "–" : num(m.median_significant_abs)), h("td", { class: "num" }, m.wrong_sign ? pct(m.wrong_sign.rate, 0) : "–"), h("td", { class: "num" }, int(m.failed)), h("td", { class: "num" }, m.failed_reasons ? `${m.failed_reasons.improper} / ${m.failed_reasons.boundary} / ${m.failed_reasons.singular + (m.failed_reasons.not_converged || 0)}` : "–")));
       const perm = sc.permutation;
+      const tests = sc.latent_joint_test_variants;
+      const rule = sc.decision;
       const extras = h("ul", { class: "plain" },
-        h("li", {}, `Estimated reliability of a dyad's score: mean ${sc.reliability_hat.mean.toFixed(2)} across cohorts (SD ${sc.reliability_hat.sd.toFixed(2)}).`),
-        sc.latent_joint_test_variants && sc.latent_joint_test_variants.p_lrt ? h("li", {}, `Latent model, other tests of the same fit: likelihood ratio ${pct(sc.latent_joint_test_variants.p_lrt.rate, 1)}, Wald on the standardized coefficient ${pct(sc.latent_joint_test_variants.p_standardized_robust.rate, 1)}. The primary test is the robust Wald test of the raw coefficient.`) : null,
-        perm ? h("li", {}, `Shuffled-family permutation test on ${int(perm.usable)} cohorts with ${int(perm.n_permutations)} shuffles each: significant in ${pct(perm.permutation.rate, 1)} (Monte Carlo SE ${pct(perm.permutation.mc_se, 1)}). On the same cohorts the Wald test gave ${pct(perm.wald.rate, 1)} and the chi-square likelihood-ratio test ${pct(perm.lrt_chi2.rate, 1)}.`) : null,
-        sc.variance_trend_reject ? h("li", {}, `Outcome variance changed detectably with maternal symptoms in ${pct(sc.variance_trend_reject.rate, 0)} of cohorts.`) : null,
-        sc.decision && sc.decision.supported ? h("li", {}, `Preregistered decision rule on these cohorts (primary outcome from an independent informant, on whose score the interaction is ${num(sc.target_on_informant_scale)}): primary test significant in ${pct(sc.decision.condition_1_primary_negative_and_significant.rate, 0)}, H1 supported in ${pct(sc.decision.supported.rate, 0)}, refuted in ${pct(sc.decision.refuted.rate, 0)}, neither in ${pct(sc.decision.neither_supported_nor_refuted.rate, 0)}. An abbreviated rule: ${int(sc.decision.n_permutations)} shuffles where the plan specifies 999, and one re-pairing of mothers.`) : null,
-        sc.cv_gain ? h("li", {}, `Prediction: adding measured synchrony changed out-of-sample R² by ${num(sc.cv_gain.mean, 3)} on average.`) : null,
-        sc.main_mother ? h("li", {}, `Main association with the mother's report ${num(sc.main_mother.maternal)}, with an independent informant ${num(sc.main_observer.maternal)}. The paternal negative control was significant in ${pct(sc.main_mother.paternal_reject.rate, 0)} of cohorts.`) : null);
+        h("li", {}, `Reliability averaged ${sc.reliability_hat.mean.toFixed(2)} across studies, with a standard deviation of ${sc.reliability_hat.sd.toFixed(2)}. A value closer to 1 means less noise in each pair's synchrony score.`),
+        tests && tests.p_lrt ? h("li", {}, `The main test compares the interaction estimate with its uncertainty. This is a Wald test. When we put scores on a common scale first, it flagged ${pct(tests.p_standardized_robust.rate, 1)} of studies. A likelihood ratio test compares how well the model fits with and without an interaction. It flagged ${pct(tests.p_lrt.rate, 1)}.`) : null,
+        perm ? h("li", {}, `We shuffled recordings between families ${int(perm.n_permutations)} times in each of ${int(perm.usable)} studies. This test flagged ${pct(perm.permutation.rate, 1)} of studies, with a simulation standard error of ${pct(perm.permutation.mc_se, 1)}. For those same studies, the Wald test flagged ${pct(perm.wald.rate, 1)} and the likelihood ratio test flagged ${pct(perm.lrt_chi2.rate, 1)}.`) : null,
+        sc.variance_trend_reject ? h("li", {}, `In ${pct(sc.variance_trend_reject.rate)} of studies, we detected a change in the spread of child scores as the mother's symptoms increased.`) : null,
+        rule && rule.supported ? h("li", {}, `On a second person's rating scale, the true interaction was ${num(sc.target_on_informant_scale)}. The main test found a significant negative interaction in ${pct(rule.condition_1_primary_negative_and_significant.rate, 1)} of studies. Our rule supported buffering in ${pct(rule.supported.rate, 1)}, ruled out a meaningful effect in ${pct(rule.refuted.rate, 1)} and left ${pct(rule.neither_supported_nor_refuted.rate, 1)} undecided. We shortened the proposed test to ${int(rule.n_permutations)} shuffles instead of 999 and switched mothers once.`) : null,
+        sc.cv_gain ? h("li", {}, `When predicting scores for families left out of the analysis, adding synchrony changed the fraction of variation explained (R²) by ${num(sc.cv_gain.mean, 3)} on average.`) : null,
+        sc.main_mother ? h("li", {}, `The estimated link between symptoms and child difficulties was ${num(sc.main_mother.maternal)} when mothers rated their children and ${num(sc.main_observer.maternal)} when someone else did. A comparison using fathers' symptoms gave a significant result in ${pct(sc.main_mother.paternal_reject.rate)} of studies.`) : null);
       detail.replaceChildren(
-        h("h2", {}, sc.title), h("p", { class: "sub" }, sc.question),
+        h("h2", {}, sc.title), h("p", { class: "prose" }, sc.question),
+        h("p", { class: "sub" }, `We set the interaction to ${num(sc.target_interaction)} and ran ${int(sc.replicates)} studies. Each one had ${int(sc.params.n_dyads)} pairs and ${int(sc.params.n_epochs)} time windows per pair before any missing measurements.`,
+          sc.params.effect_hidden_moderator_interaction ? ` The hidden factor's interaction was ${num(sc.params.effect_hidden_moderator_interaction)}.` : ""),
         sc.draws ? WB.fig("cohort-rain", { scenario: sc.key, compare: null, method: chosen.method, controls: true, animate: animate !== false, onMethod: (m) => { chosen.method = m; } }) : null,
-        h("div", { class: "panel" }, h("h4", {}, "Also measured in this world"), extras),
-        h("h3", {}, "Every analysis in this world"),
-        h("div", { class: "table-scroll" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Analysis"), h("th", { class: "num" }, "Mean estimate"), h("th", { class: "num" }, "SD across cohorts"), h("th", { class: "num" }, "Mean reported SE"), h("th", { class: "num" }, "Significant"), h("th", { class: "num" }, "95% interval covers truth"), h("th", { class: "num" }, "Median |estimate| when significant"), h("th", { class: "num" }, "Wrong sign when significant"), h("th", { class: "num" }, "No estimate"), h("th", { class: "num" }, "improper / zero slope variance / not a maximum"))), h("tbody", {}, methods))),
-        h("p", { class: "sub" }, `True standardized interaction ${num(sc.target_interaction)}. ${int(sc.replicates)} synthetic cohorts of ${int(sc.params.n_dyads)} dyads with ${int(sc.params.n_epochs)} epochs, seed ${sc.seed}. The latent model is fitted with the outcome's residual variance bounded below at 1% of the outcome's variance, because its likelihood has no maximum otherwise. A latent fit gives no estimate when its solution is improper (that bound is active, or a solution on the bound fits as well), when the between-dyad synchrony variance is zero, or when the solution is not a maximum. Coverage is shown only where the fitted coefficient's own target is the structural interaction. A fit with no estimate counts as not significant. Prefixes: adjusted adds own-RSA products, surrogate uses re-paired mothers, observer uses an independent informant.`));
+        h("div", { class: "panel" }, h("h3", {}, "What else did we learn?"), extras),
+        h("h3", {}, "Compare methods for this scenario"),
+        h("p", { class: "sub" }, "Compare the spread of estimates across studies with the uncertainty each method reports. A 95% confidence interval should contain the true value about 95% of the time across repeated studies. We show that check only when a method aims to measure the interaction we set."),
+        h("div", { class: "table-scroll" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Method"), h("th", { class: "num" }, "Average estimate"), h("th", { class: "num" }, "Spread across studies (SD)"), h("th", { class: "num" }, "Average standard error"), h("th", { class: "num" }, "Significant results"), h("th", { class: "num" }, "95% interval included true value"), h("th", { class: "num" }, "Median size if significant"), h("th", { class: "num" }, "Wrong direction if significant"), h("th", { class: "num" }, "No estimate"), h("th", { class: "num" }, "Reasons A / B / C"))), h("tbody", {}, methods))),
+        h("details", {}, h("summary", {}, "Why do some studies have no estimate?"),
+          h("p", {}, "The joint model needs a lower limit on the variation in children's scores that it cannot explain. Otherwise, fitting one family almost perfectly can keep improving the model's score without limit. We set the minimum at 1% of the total variation."),
+          h("ol", { type: "A" }, h("li", {}, "The fit reached that limit or tied a fit at the limit."), h("li", {}, "The model found no difference in synchrony across pairs."), h("li", {}, "The search could not confirm a stable best fit.")),
+          h("p", {}, `Studies without an estimate count as having no significant result. To repeat this simulation, use random seed ${sc.seed}. `, cite("C-AUD-09"))));
     }
     drawDetail();
     const matrix = WB.fig("world-matrix", { selected: chosen.key, onSelect: (key) => { chosen.key = key; drawDetail(); } });
     return [
-      h("section", {}, h("h2", {}, "Stress test on synthetic cohorts"),
-        h("p", { class: "sub" }, "Each row is a world in which the truth is set by the simulation. Where synchrony is inert, an analysis should report moderation in about 5% of cohorts. Select a row to see that world in detail below."),
+      h("section", {}, h("h2", {}, "Can the tests find the right answer?"),
+        h("p", { class: "prose" }, "In each row we decide whether synchrony changes the link between a mother's depression symptoms and her child's later difficulties. We call that change an interaction. A negative interaction means the link weakens as synchrony increases. Zero means it stays the same."),
+        h("p", { class: "sub" }, "We repeat each study with computer-generated families. Each percentage shows how often a test flagged an interaction as statistically significant (p below 0.05). With no interaction, a test working as intended should give about 5% false alarms. Select a row for details."),
+        h("details", { class: "method-key" }, h("summary", {}, "How the methods differ"), h("dl", { class: "kv" }, Object.values(WB.METHOD).map((m) => [h("dt", {}, m.label), h("dd", {}, m.description)]))),
         matrix,
-        h("p", { class: "sub" }, "The “Re-paired mothers” column should stay near 5% when the moderation is truly dyadic. A high value there means the evidence does not depend on who the infant was paired with. The latent model's likelihood has several modes and often peaks at an improper solution, so it is shown fitted two ways: by a search from a fixed set of starting values under a bound on the residual variance, and from one start. No finite search certifies the highest likelihood. The optimizer check is in the results document. With twelve epochs the “Mean structure only” column sits below 5% when synchrony is inert, because its standard error is conservative there (results, section 9). ", cite("C-AUD-09"))),
+        h("p", { class: "sub" }, "Try switching mothers. If the test still finds the pattern often, it may have little to do with the original pair. The joint model can also give different answers depending on where the search begins. With short recordings, the average score model tends to overstate uncertainty and flag too few results. ", cite("C-AUD-09"))),
       h("section", {}, detail),
-      h("section", {}, h("h2", {}, "Across worlds"),
-        h("p", { class: "sub" }, "Three questions that no single world answers."),
+      h("section", {}, h("h2", {}, "What changes across scenarios?"),
+        h("p", { class: "sub" }, "Compare what happens when a hidden factor gets stronger, when we switch partners and when we require several tests to agree."),
         WB.fig("hidden-dose", {})),
       h("section", {}, WB.fig("impostors", {})),
       h("section", {}, WB.fig("decision-rule", {})),
@@ -254,8 +282,8 @@
   const PRESETS = {
     "Published design": designPreset(PUB),
     "Proposed design": designPreset(PRO),
-    "30-second epochs for mothers": { ...designPreset(PRO), epochSeconds: 30 },
-    "A moderator of known reliability (for example one connectivity edge, 0.15)": { dyads: 100, attrition: 20, direct: true, reliability: 0.15 },
+    "30-second windows": { ...designPreset(PRO), epochSeconds: 30 },
+    "Try a known reliability": { dyads: 100, attrition: 20, direct: true, reliability: 0.15 },
   };
   // The default effect is the modest true buffering the stress test simulates; the association is the planning one.
   const modest = -WB.scenario("published_signal").target_interaction, association = Math.sqrt(DATA.constants.other_r2);
@@ -269,7 +297,7 @@
     const panel = h("div", { class: "panel calc-panel" });
     // A design picked on the map, or a length set on the cloud, moves the sliders; the sliders move both figures.
     const landscape = WB.fig("power-landscape", { ...mapInputs(), onPick: ({ dyads, minutes }) => {
-      calc.dyads = Math.min(3000, Math.max(40, Math.round(dyads / 10) * 10));
+      calc.dyads = Math.min(3000, Math.max(40, Math.round(dyads)));
       calc.minutes = Math.min(60, Math.max(1.5, Math.round(minutes * 2) / 2));
       drawPanel(); draw();
     } });
@@ -278,14 +306,19 @@
     function draw() {
       const epochs = (calc.minutes * 60) / calc.epochSeconds;
       const rel = calc.direct ? calc.reliability : C.scoreReliability(epochs, calc.syncSd, calc.motherSd, calc.infantSd);
+      if (rel === 0) {
+        tiles.replaceChildren(h("p", { role: "status" }, "This recording has too few time windows to estimate power. Record more play time or shorten each window."));
+        charts.hidden = true;
+        return;
+      }
       const nOut = calc.dyads * (1 - calc.attrition / 100), se = C.interactionSe(nOut, rel, DATA.constants.other_r2), pw = C.power(calc.effect, se), retro = C.retrodesign(calc.effect, se);
       const need = C.nForPower(calc.effect, rel, 0.8, 0.05, DATA.constants.other_r2), needEnrolled = Math.ceil(need / (1 - calc.attrition / 100));
       tiles.replaceChildren(
-        tile("Reliability of the moderator", rel.toFixed(2), calc.direct ? "entered directly" : `${Math.round(epochs)} epochs per dyad`),
-        tile("Power", pct(pw), `for a true interaction of ${num(-calc.effect)}`),
-        tile("Smallest significant estimate", num(1.96 * se), "anything smaller cannot reach p < .05"),
-        tile("Exaggeration when significant", "×" + retro.exaggeration.toFixed(1), `wrong sign ${pct(retro.wrongSign, 1)} of the time`),
-        tile("Dyads needed for 80% power", int(needEnrolled), `${int(need)} with the outcome`));
+        tile("Score reliability", rel.toFixed(2), calc.direct ? "Your assumption" : `About ${Math.round(epochs)} time windows per pair`),
+        tile("Chance of detection", pct(pw), `Power for an interaction of ${num(-calc.effect)}`),
+        tile("Significance cutoff", num(1.96 * se), "Minimum size in either direction for p below 0.05"),
+        tile("Average size of significant results", retro.exaggeration.toFixed(1) + "×", `the true size. ${pct(retro.wrongSign, 1)} point the wrong way.`),
+        tile("Pairs needed for 80% power", int(needEnrolled), `${int(need)} need follow-up scores`));
       // Both figures plot recording length, so neither applies to a reliability that was typed in.
       charts.hidden = calc.direct;
       if (!calc.direct) {
@@ -298,36 +331,39 @@
       // replaceChildren stringifies arrays, so the conditional group of sliders is flattened first.
       panel.replaceChildren(...[
         h("div", { class: "presets" }, Object.entries(PRESETS).map(([name, p]) => h("button", { class: "btn", type: "button", onclick: () => { Object.assign(calc, p); drawPanel(); draw(); } }, name))),
-        field("dyads", "Dyads enrolled", 40, 3000, 10, (v) => int(v)),
-        field("attrition", "Lost before the outcome", 0, 60, 1, (v) => v + "%"),
-        field("effect", "True standardized interaction", 0.05, 0.6, 0.01, (v) => num(-v), `${num(modest)} turns an association of ${num(association)} into ${num(association - modest)} at one SD above mean synchrony.`),
+        field("dyads", "Mother and baby pairs", 40, 3000, 1, (v) => int(v)),
+        field("attrition", "Missing a follow-up score", 0, 60, 1, (v) => v + "%"),
+        field("effect", "Assumed interaction", 0.05, 0.6, 0.01, (v) => num(-v), `For example, ${num(-modest)} means the link drops from ${num(association)} to ${num(association - modest)} when synchrony rises one standard deviation above average.`),
         h("div", { class: "field field-check" }, h("input", { type: "checkbox", id: "f-direct", checked: calc.direct, onchange: (e) => { calc.direct = e.target.checked; drawPanel(); draw(); } }),
-          h("label", { for: "f-direct" }, "Enter the moderator's reliability directly"),
-          h("small", {}, "For any noisy moderator, not only RSA synchrony.")),
+          h("label", { for: "f-direct" }, "Set reliability yourself"),
+          h("small", {}, "Use this if you already know how reliable a score is. The recording charts will be hidden.")),
         calc.direct ? field("reliability", "Reliability", 0.05, 1, 0.01, (v) => v.toFixed(2)) : [
-          field("minutes", "Usable recording per dyad", 1.5, 60, 0.5, (v) => v + " min"),
-          field("epochSeconds", "Epoch length", 10, 60, 5, (v) => v + " s", "The adult method this literature cites is defined on 30-second epochs."),
-          field("syncSd", "Between-dyad SD of the true slope", 0.03, 0.3, 0.01, (v) => v.toFixed(2),
-            `${num(PLAN.sync_sd)} is one of ${readings.length} readings of the published tables, which run from ${num(Math.min(...readings), 3)} to ${num(Math.max(...readings), 3)}.`),
-          field("motherSd", "Within-person SD of mother RSA", 0.3, 1.2, 0.05, (v) => v.toFixed(2)),
-          field("infantSd", "Residual SD of infant RSA", 0.3, 1.2, 0.05, (v) => v.toFixed(2))]].flat());
+          field("minutes", "Play time recorded per pair", 1.5, 60, 0.5, (v) => v + " min"),
+          field("epochSeconds", "Length of one time window", 10, 60, 5, (v) => v + " s", "Shorter windows give more readings, but each reading may be less precise. The calculator assumes equal precision."),
+          field("syncSd", "How much pairs differ in synchrony (SD)", 0.03, 0.3, 0.01, (v) => v.toFixed(2),
+            `We use ${num(PLAN.sync_sd)}. The paper suggests ${readings.length} possible estimates between ${num(Math.min(...readings), 3)} and ${num(Math.max(...readings), 3)}.`),
+          field("motherSd", "Variation in the mother's RSA during play (SD)", 0.3, 1.2, 0.05, (v) => v.toFixed(2)),
+          field("infantSd", "Unexplained variation in the baby's RSA (SD)", 0.3, 1.2, 0.05, (v) => v.toFixed(2))]].flat());
     }
     drawPanel(); draw();
-    return [h("section", {}, h("h2", {}, "Design calculator"),
-      h("p", { class: "sub" }, "What a study can detect, given how well it measures the moderator. Defaults are the published design with planning variances read from the published tables, which the paper does not report directly. Move a slider, or pick a design on the map. ", cite("C-AUD-03")),
+    return [h("section", {}, h("h2", {}, "How many pairs would your study need?"),
+      h("p", { class: "prose" }, "Suppose synchrony really does weaken the link between a mother's symptoms and her child's difficulties. How often would a study detect that change? That chance is called power. Try doubling the recording time, then double the number of pairs. Which makes a bigger difference?"),
+      h("p", { class: "sub" }, "RSA measures how heart rate changes with breathing. Synchrony describes how closely the mother's and baby's RSA change together. A standard deviation (SD) describes how spread out the measurements are. We estimated the starting values from the paper. ", cite("C-AUD-03")),
       h("div", { class: "calc" }, panel, h("div", { class: "calc-out" }, tiles, charts,
-        h("p", { class: "sub" }, `Approximations: independent, standardized exposure and moderator, a linear outcome, an association of ${num(association)} between exposure and outcome, loss to follow-up at random. Power here is for an estimator that uses the mean structure only. Reliability is within one session; it says nothing about stability across days. Entering a reliability directly covers a noisy moderator only, not a noisy outcome or exposure. The stress test checks these formulas against simulation.`),
-        h("p", { class: "sub" }, `The standard error behind these figures is the small-effect form. It leaves out two terms that grow with the square of the interaction, so for a large interaction measured with low reliability (for example ${num(large.target_interaction)} at ${int(large.params.n_epochs)} epochs) the power shown is too high. The stress test is the check for those cases.`))))];
+        h("h3", {}, "What the calculator assumes"),
+        h("p", { class: "sub" }, `The calculator predicts the average child score. It starts with a link of ${num(association)} between the mother's and child's scores on a common scale. It assumes that symptoms and synchrony are independent and that families miss follow-up at random. Reliability here describes a single play session. It cannot tell us how similar a pair will look on another day.`),
+        h("p", { class: "sub" }, `The formula allows for error in the synchrony score only. It works best for small effects. For a large effect like ${num(large.target_interaction)} with just ${int(large.params.n_epochs)} time windows, it overstates the chance of detection. `, goto("stress", "Check against simulated studies")))))];
   }
 
   // --------------------------------------------------------------- documents
   let docName = Object.keys(DATA.docs)[0];
   function documents() {
-    const names = Object.keys(DATA.docs);
-    if (!names.length) return [h("section", {}, h("p", { class: "sub" }, "No documents found in docs/."))];
-    if (!DATA.docs[docName]) docName = names[0];
-    return [h("section", {}, h("div", { class: "docnav" }, names.map((n) => h("button", { class: "btn", type: "button", "aria-pressed": String(n === docName), onclick: () => { docName = n; select("documents"); } }, DATA.docs[n].title))),
-      docHtml(DATA.docs[docName].html))];
+    return [h("section", {},
+      h("h2", {}, "Reading guides"),
+      h("p", { class: "sub" }, "Choose a guide. Select a reference in the text to see its evidence and limits. Each guide links to the full technical document."),
+      h("div", { class: "docnav" }, Object.entries(DATA.docs).map(([name, doc]) => h("button", { class: "btn", type: "button", "aria-pressed": String(name === docName), onclick: () => { docName = name; select("documents"); } }, doc.title))),
+      docHtml(DATA.docs[docName].html),
+      h("a", { href: `${REPOSITORY}/blob/main/docs/${docName}.md`, rel: "noopener" }, "Read the full technical document on GitHub"))];
   }
 
   // ----------------------------------------------------------------- gallery
@@ -338,20 +374,25 @@
       status.replaceChildren(h("p", { class: "gallery-count" }, `${errors.length} figure error${errors.length === 1 ? "" : "s"}`),
         h("ul", {}, errors.map((e) => h("li", {}, h("code", {}, e.name), " ", e.message))));
     }
-    const figures = WB.names().map((name) => h("section", { class: "gallery-item" }, h("h2", { class: "gallery-name" }, name), WB.fig(name, {})));
+    const figures = WB.names().map((name, i) => h("section", { class: "gallery-item" }, h("h2", { class: "gallery-name" }, `Figure ${i + 1}`), WB.fig(name, {})));
     drawErrors(WB.errors);
     const stop = WB.onError(drawErrors);
     status.__cleanup = stop;
-    return [h("section", {}, h("h2", {}, "Figure gallery"), h("p", { class: "sub" }, `${figures.length} registered figures, each drawn with its default options.`), status), ...figures];
+    return [h("section", {}, h("h2", {}, "Figure gallery"), h("p", { class: "sub" }, `Explore all ${figures.length} figures. Choose “View as table” below a figure to read the values.`), status), ...figures];
   }
 
   // -------------------------------------------------------------------- tabs
-  const TABS = [["overview", "Overview", overview], ["evidence", "Evidence map", evidence], ["published", "Published numbers", published], ["design", "Causal design", design], ["stress", "Stress test", stress], ["calculator", "Design calculator", calculator], ["documents", "Documents", documents]];
+  const TABS = [["overview", "Start here", overview], ["evidence", "Evidence", evidence], ["published", "Study results", published], ["design", "Study design", design], ["stress", "Simulations", stress], ["calculator", "Calculator", calculator], ["documents", "Reading guides", documents]];
   const ROUTES = [...TABS, ["gallery", "Figure gallery", gallery]];
   const tabs = document.getElementById("tabs");
   function select(id) {
     const route = ROUTES.find((t) => t[0] === id) || ROUTES[0];
-    [...tabs.children].forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === route[0])));
+    [...tabs.children].forEach((b, i) => {
+      const active = b.dataset.tab === route[0];
+      b.setAttribute("aria-selected", String(active));
+      b.tabIndex = active || (route[0] === "gallery" && i === 0) ? 0 : -1;
+    });
+    view.setAttribute("aria-label", route[1]);
     WB.tip.hide();
     view.querySelectorAll(".gallery-errors").forEach((el) => el.__cleanup && el.__cleanup());
     view.dataset.route = route[0];
@@ -359,12 +400,21 @@
     if (location.hash.slice(1) !== route[0]) history.replaceState(null, "", location.pathname + location.search + "#" + route[0]);
     window.scrollTo(0, 0);
   }
-  TABS.forEach(([id, label]) => tabs.append(h("button", { role: "tab", type: "button", "data-tab": id, onclick: () => select(id) }, label)));
+  TABS.forEach(([id, label]) => tabs.append(h("button", { role: "tab", type: "button", "data-tab": id, "aria-controls": "view", onclick: () => select(id) }, label)));
+  tabs.addEventListener("keydown", (event) => {
+    const i = [...tabs.children].indexOf(event.target);
+    const n = TABS.length;
+    const next = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[event.key];
+    if (next == null) return;
+    event.preventDefault();
+    tabs.children[next].focus();
+    tabs.children[next].click();
+  });
   window.addEventListener("hashchange", () => select(location.hash.slice(1)));
-  const REPOSITORY = "https://github.com/samuelkahessay/syncstress";
+  const REPOSITORY = "https://github.com/samuelkahessay/sync-stress";
   const foot = document.getElementById("foot");
-  foot.textContent = `Built ${DATA.built_at} from evidence/, docs/ and results/ in the repository. Self-contained: this page makes no network requests. Simulation results are synthetic. Nobody named in the sources was contacted or has endorsed this. `;
-  foot.appendChild(h("a", { href: REPOSITORY, rel: "noopener" }, "Source, tests and results on GitHub"));
+  foot.textContent = `Updated ${DATA.built_at}. This guide works offline. The researchers cited here were not contacted and have not endorsed the project. `;
+  foot.appendChild(h("a", { href: REPOSITORY, rel: "noopener" }, "Explore the code, sources and results on GitHub"));
   select(location.hash.slice(1) || "overview");
   window.__workbench = { select, DATA };
 })();
